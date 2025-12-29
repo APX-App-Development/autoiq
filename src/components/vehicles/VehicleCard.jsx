@@ -15,21 +15,21 @@ export default function VehicleCard({ vehicle, onSelect, onEdit, onDelete, compa
   if (compact) {
     return (
       <Card 
-        className="p-4 cursor-pointer hover:shadow-lg transition-all duration-300 border-0 bg-gradient-to-br from-slate-50 to-white"
+        className="p-4 cursor-pointer hover:border-red-600/50 transition-all duration-300 bg-zinc-900 border-zinc-800"
         onClick={() => onSelect?.(vehicle)}
       >
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-slate-100">
+          <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-zinc-800">
             <img src={getVehicleImage()} alt={vehicle.model} className="w-full h-full object-cover" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-slate-900 truncate">
+            <p className="font-semibold text-white truncate">
               {vehicle.nickname || `${vehicle.year} ${vehicle.make} ${vehicle.model}`}
             </p>
-            <p className="text-sm text-slate-500">{vehicle.trim || vehicle.engine}</p>
+            <p className="text-sm text-zinc-500">{vehicle.trim || vehicle.engine}</p>
           </div>
           {vehicle.is_primary && (
-            <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+            <Star className="w-4 h-4 text-red-500 fill-red-500" />
           )}
         </div>
       </Card>
@@ -37,17 +37,17 @@ export default function VehicleCard({ vehicle, onSelect, onEdit, onDelete, compa
   }
 
   return (
-    <Card className="overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-white">
+    <Card className="overflow-hidden shadow-lg hover:shadow-red-500/10 hover:border-red-600/50 transition-all duration-300 bg-zinc-900 border-zinc-800">
       <div className="relative h-44 overflow-hidden">
         <img 
           src={getVehicleImage()} 
           alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`}
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
         
         {vehicle.is_primary && (
-          <Badge className="absolute top-3 left-3 bg-amber-500 hover:bg-amber-600 border-0">
+          <Badge className="absolute top-3 left-3 bg-red-600 hover:bg-red-700 border-0 shadow-lg shadow-red-500/20">
             <Star className="w-3 h-3 mr-1 fill-current" /> Primary
           </Badge>
         )}
@@ -62,9 +62,11 @@ export default function VehicleCard({ vehicle, onSelect, onEdit, onDelete, compa
               <MoreVertical className="w-5 h-5" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => onEdit?.(vehicle)}>Edit Vehicle</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onDelete?.(vehicle)} className="text-red-600">
+          <DropdownMenuContent align="end" className="bg-zinc-900 border-zinc-800">
+            <DropdownMenuItem onClick={() => onEdit?.(vehicle)} className="text-white hover:bg-zinc-800">
+              Edit Vehicle
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onDelete?.(vehicle)} className="text-red-500 hover:bg-zinc-800">
               Remove Vehicle
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -74,33 +76,33 @@ export default function VehicleCard({ vehicle, onSelect, onEdit, onDelete, compa
           <h3 className="text-xl font-bold">
             {vehicle.nickname || `${vehicle.make} ${vehicle.model}`}
           </h3>
-          <p className="text-sm text-white/80">{vehicle.year} • {vehicle.trim}</p>
+          <p className="text-sm text-zinc-400">{vehicle.year} • {vehicle.trim}</p>
         </div>
       </div>
 
       <div className="p-4 space-y-4">
         <div className="grid grid-cols-3 gap-3">
-          <div className="text-center p-3 bg-slate-50 rounded-xl">
-            <Gauge className="w-5 h-5 mx-auto text-blue-600 mb-1" />
-            <p className="text-xs text-slate-500">Mileage</p>
-            <p className="font-semibold text-sm">{vehicle.mileage?.toLocaleString() || '—'}</p>
+          <div className="text-center p-3 bg-black/50 rounded-xl border border-zinc-800">
+            <Gauge className="w-5 h-5 mx-auto text-red-500 mb-1" />
+            <p className="text-xs text-zinc-500">Mileage</p>
+            <p className="font-semibold text-sm text-white">{vehicle.mileage?.toLocaleString() || '—'}</p>
           </div>
-          <div className="text-center p-3 bg-slate-50 rounded-xl">
-            <Car className="w-5 h-5 mx-auto text-emerald-600 mb-1" />
-            <p className="text-xs text-slate-500">Engine</p>
-            <p className="font-semibold text-sm truncate">{vehicle.engine || '—'}</p>
+          <div className="text-center p-3 bg-black/50 rounded-xl border border-zinc-800">
+            <Car className="w-5 h-5 mx-auto text-red-500 mb-1" />
+            <p className="text-xs text-zinc-500">Engine</p>
+            <p className="font-semibold text-sm truncate text-white">{vehicle.engine || '—'}</p>
           </div>
-          <div className="text-center p-3 bg-slate-50 rounded-xl">
-            <Wrench className="w-5 h-5 mx-auto text-purple-600 mb-1" />
-            <p className="text-xs text-slate-500">Last Service</p>
-            <p className="font-semibold text-sm">
+          <div className="text-center p-3 bg-black/50 rounded-xl border border-zinc-800">
+            <Wrench className="w-5 h-5 mx-auto text-red-500 mb-1" />
+            <p className="text-xs text-zinc-500">Last Service</p>
+            <p className="font-semibold text-sm text-white">
               {vehicle.last_service_date ? format(new Date(vehicle.last_service_date), 'MMM d') : '—'}
             </p>
           </div>
         </div>
 
         <Button 
-          className="w-full bg-slate-900 hover:bg-slate-800"
+          className="w-full bg-red-600 hover:bg-red-700 shadow-lg shadow-red-500/20"
           onClick={() => onSelect?.(vehicle)}
         >
           View Details
