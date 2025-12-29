@@ -36,19 +36,19 @@ export default function AssistantPage() {
   }, [vehicles, selectedVehicle]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 flex flex-col pb-24">
+    <div className="min-h-screen bg-black flex flex-col">
       {/* Vehicle Selector Header */}
-      <div className="p-4 bg-white border-b">
-        <Label className="text-sm text-slate-500 mb-2 block">Vehicle Context</Label>
+      <div className="p-4 lg:p-8 bg-black border-b border-zinc-800">
+        <Label className="text-sm text-zinc-500 mb-2 block">Vehicle Context</Label>
         <Select value={selectedVehicle} onValueChange={setSelectedVehicle}>
-          <SelectTrigger className="bg-slate-50 border-0">
+          <SelectTrigger className="bg-zinc-900 border-zinc-800 text-white">
             <SelectValue placeholder="Select a vehicle for personalized help" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="bg-zinc-900 border-zinc-800">
             {vehicles.map(v => (
-              <SelectItem key={v.id} value={v.id}>
+              <SelectItem key={v.id} value={v.id} className="text-white hover:bg-zinc-800">
                 <div className="flex items-center gap-2">
-                  <Car className="w-4 h-4 text-slate-400" />
+                  <Car className="w-4 h-4 text-zinc-400" />
                   {v.nickname || `${v.year} ${v.make} ${v.model}`}
                 </div>
               </SelectItem>
@@ -58,8 +58,8 @@ export default function AssistantPage() {
       </div>
 
       {/* Chat Interface */}
-      <div className="flex-1 overflow-hidden">
-        <Card className="h-full mx-4 my-4 border-0 shadow-lg overflow-hidden rounded-xl flex flex-col" style={{ height: 'calc(100vh - 180px)' }}>
+      <div className="flex-1 overflow-hidden p-4 lg:p-8">
+        <Card className="h-full shadow-lg overflow-hidden rounded-xl flex flex-col bg-zinc-900 border-zinc-800" style={{ height: 'calc(100vh - 200px)' }}>
           <AIAssistantChat 
             vehicle={selectedVehicleData}
             diagnosticCodes={diagnosticCodes}
