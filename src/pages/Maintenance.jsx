@@ -174,16 +174,16 @@ export default function MaintenancePage() {
   const selectedVehicleData = vehicles.find(v => v.id === selectedVehicle);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-purple-50 p-4 pb-24">
+    <div className="min-h-screen bg-black p-4 lg:p-8">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Maintenance</h1>
-          <p className="text-slate-500 text-sm">Track & schedule service</p>
+          <h1 className="text-2xl font-bold text-white">Maintenance</h1>
+          <p className="text-zinc-500 text-sm">Track & schedule service</p>
         </div>
         <Button 
           onClick={() => setShowAddModal(true)}
-          className="bg-slate-900 hover:bg-slate-800 rounded-full"
+          className="bg-red-600 hover:bg-red-700 rounded-full shadow-lg shadow-red-500/20"
           disabled={!selectedVehicle}
         >
           <Plus className="w-5 h-5 mr-1" />
@@ -192,15 +192,15 @@ export default function MaintenancePage() {
       </div>
 
       {/* Vehicle Selector */}
-      <Card className="p-4 mb-6 border-0 shadow-sm">
-        <Label className="text-sm text-slate-500 mb-2 block">Select Vehicle</Label>
+      <Card className="p-4 mb-6 bg-zinc-900 border-zinc-800">
+        <Label className="text-sm text-zinc-500 mb-2 block">Select Vehicle</Label>
         <Select value={selectedVehicle} onValueChange={setSelectedVehicle}>
-          <SelectTrigger>
+          <SelectTrigger className="bg-black border-zinc-800 text-white">
             <SelectValue placeholder="Choose a vehicle" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="bg-zinc-900 border-zinc-800">
             {vehicles.map(v => (
-              <SelectItem key={v.id} value={v.id}>
+              <SelectItem key={v.id} value={v.id} className="text-white hover:bg-zinc-800">
                 {v.nickname || `${v.year} ${v.make} ${v.model}`}
               </SelectItem>
             ))}
@@ -210,12 +210,12 @@ export default function MaintenancePage() {
 
       {/* AI Schedule Generator */}
       {selectedVehicle && scheduledLogs.length === 0 && (
-        <Card className="p-4 mb-6 border-0 shadow-sm bg-gradient-to-r from-purple-600 to-indigo-600 text-white">
+        <Card className="p-4 mb-6 bg-gradient-to-r from-red-600 to-red-700 border-0 text-white shadow-lg shadow-red-500/20">
           <div className="flex items-center gap-4">
             <Sparkles className="w-10 h-10" />
             <div className="flex-1">
               <p className="font-bold">AI Maintenance Schedule</p>
-              <p className="text-sm text-purple-100">
+              <p className="text-sm text-red-100">
                 Generate a personalized maintenance schedule based on your vehicle
               </p>
             </div>
@@ -223,6 +223,7 @@ export default function MaintenancePage() {
               variant="secondary" 
               onClick={generateSchedule}
               disabled={generating}
+              className="bg-white text-red-600 hover:bg-zinc-100"
             >
               {generating ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -237,31 +238,31 @@ export default function MaintenancePage() {
       {/* Stats */}
       {selectedVehicle && (
         <div className="grid grid-cols-3 gap-3 mb-6">
-          <Card className="p-3 text-center border-0 shadow-sm">
+          <Card className="p-3 text-center bg-zinc-900 border-zinc-800">
             <Clock className="w-5 h-5 mx-auto text-amber-500 mb-1" />
-            <p className="text-xl font-bold">{scheduledLogs.length}</p>
-            <p className="text-xs text-slate-500">Upcoming</p>
+            <p className="text-xl font-bold text-white">{scheduledLogs.length}</p>
+            <p className="text-xs text-zinc-500">Upcoming</p>
           </Card>
-          <Card className="p-3 text-center border-0 shadow-sm">
+          <Card className="p-3 text-center bg-zinc-900 border-zinc-800">
             <CheckCircle2 className="w-5 h-5 mx-auto text-emerald-500 mb-1" />
-            <p className="text-xl font-bold">{completedLogs.length}</p>
-            <p className="text-xs text-slate-500">Completed</p>
+            <p className="text-xl font-bold text-white">{completedLogs.length}</p>
+            <p className="text-xs text-zinc-500">Completed</p>
           </Card>
-          <Card className="p-3 text-center border-0 shadow-sm">
-            <Gauge className="w-5 h-5 mx-auto text-blue-500 mb-1" />
-            <p className="text-xl font-bold">{selectedVehicleData?.mileage?.toLocaleString() || '—'}</p>
-            <p className="text-xs text-slate-500">Miles</p>
+          <Card className="p-3 text-center bg-zinc-900 border-zinc-800">
+            <Gauge className="w-5 h-5 mx-auto text-red-500 mb-1" />
+            <p className="text-xl font-bold text-white">{selectedVehicleData?.mileage?.toLocaleString() || '—'}</p>
+            <p className="text-xs text-zinc-500">Miles</p>
           </Card>
         </div>
       )}
 
       {/* Tabs */}
       <Tabs defaultValue="upcoming" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 bg-slate-100 rounded-xl p-1 mb-4">
-          <TabsTrigger value="upcoming" className="rounded-lg">
+        <TabsList className="grid w-full grid-cols-2 bg-zinc-900 border border-zinc-800 rounded-xl p-1 mb-4">
+          <TabsTrigger value="upcoming" className="rounded-lg data-[state=active]:bg-red-600">
             Upcoming ({scheduledLogs.length})
           </TabsTrigger>
-          <TabsTrigger value="history" className="rounded-lg">
+          <TabsTrigger value="history" className="rounded-lg data-[state=active]:bg-red-600">
             History ({completedLogs.length})
           </TabsTrigger>
         </TabsList>
@@ -270,13 +271,13 @@ export default function MaintenancePage() {
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2].map(i => (
-                <Card key={i} className="h-24 animate-pulse bg-slate-100 border-0" />
+                <Card key={i} className="h-24 animate-pulse bg-zinc-900 border-zinc-800" />
               ))}
             </div>
           ) : scheduledLogs.length === 0 ? (
-            <div className="text-center py-12 text-slate-500">
-              <Calendar className="w-12 h-12 mx-auto mb-3 text-slate-300" />
-              <p className="font-medium">No scheduled maintenance</p>
+            <div className="text-center py-12 text-zinc-500">
+              <Calendar className="w-12 h-12 mx-auto mb-3 text-zinc-700" />
+              <p className="font-medium text-white">No scheduled maintenance</p>
               <p className="text-sm">Add upcoming service or generate a schedule</p>
             </div>
           ) : (
@@ -289,9 +290,9 @@ export default function MaintenancePage() {
 
         <TabsContent value="history">
           {completedLogs.length === 0 ? (
-            <div className="text-center py-12 text-slate-500">
-              <Wrench className="w-12 h-12 mx-auto mb-3 text-slate-300" />
-              <p className="font-medium">No service history</p>
+            <div className="text-center py-12 text-zinc-500">
+              <Wrench className="w-12 h-12 mx-auto mb-3 text-zinc-700" />
+              <p className="font-medium text-white">No service history</p>
               <p className="text-sm">Log your first maintenance record</p>
             </div>
           ) : (
