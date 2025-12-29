@@ -4,6 +4,7 @@ import Diagnostics from './pages/Diagnostics';
 import Parts from './pages/Parts';
 import Maintenance from './pages/Maintenance';
 import Assistant from './pages/Assistant';
+import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
@@ -18,4 +19,5 @@ export const PAGES = {
 export const pagesConfig = {
     mainPage: "Garage",
     Pages: PAGES,
+    Layout: __Layout,
 };
