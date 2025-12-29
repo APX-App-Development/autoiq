@@ -5,20 +5,20 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  ArrowLeft, 
-  Star, 
-  Gauge, 
-  Calendar, 
-  Settings, 
+import {
+  ArrowLeft,
+  Star,
+  Gauge,
+  Calendar,
+  Settings,
   AlertTriangle,
   Wrench,
   ShoppingBag,
   MessageCircle,
   Edit,
   Fuel,
-  Cog
-} from "lucide-react";
+  Cog } from
+"lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { format } from "date-fns";
@@ -63,22 +63,22 @@ export default function VehicleDetailPage() {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="animate-pulse text-slate-400">Loading...</div>
-      </div>
-    );
+      </div>);
+
   }
 
-  const activeCodes = diagnosticCodes.filter(c => !c.is_resolved);
-  const criticalCodes = activeCodes.filter(c => c.severity === 'critical');
+  const activeCodes = diagnosticCodes.filter((c) => !c.is_resolved);
+  const criticalCodes = activeCodes.filter((c) => c.severity === 'critical');
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 pb-24">
+    <div className="bg-slate-950 pb-24 min-h-screen from-slate-50 via-white to-blue-50">
       {/* Hero Section */}
       <div className="relative h-56 overflow-hidden">
-        <img 
+        <img
           src={vehicle.image_url || "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800&h=400&fit=crop"}
           alt={vehicle.model}
-          className="w-full h-full object-cover"
-        />
+          className="w-full h-full object-cover" />
+
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
         
         <Link to={createPageUrl('Garage')} className="absolute top-4 left-4">
@@ -93,9 +93,9 @@ export default function VehicleDetailPage() {
 
         <div className="absolute bottom-4 left-4 right-4 text-white">
           <div className="flex items-center gap-2 mb-1">
-            {vehicle.is_primary && (
-              <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-            )}
+            {vehicle.is_primary &&
+            <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+            }
             <span className="text-sm text-white/80">{vehicle.year}</span>
           </div>
           <h1 className="text-2xl font-bold">{vehicle.nickname || `${vehicle.make} ${vehicle.model}`}</h1>
@@ -104,12 +104,12 @@ export default function VehicleDetailPage() {
       </div>
 
       {/* Alert Banner */}
-      {criticalCodes.length > 0 && (
-        <motion.div 
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mx-4 -mt-4 relative z-10"
-        >
+      {criticalCodes.length > 0 &&
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mx-4 -mt-4 relative z-10">
+
           <Card className="p-3 bg-red-500 text-white border-0 flex items-center gap-3">
             <AlertTriangle className="w-5 h-5" />
             <div className="flex-1">
@@ -121,7 +121,7 @@ export default function VehicleDetailPage() {
             </Link>
           </Card>
         </motion.div>
-      )}
+      }
 
       {/* Stats Grid */}
       <div className="grid grid-cols-4 gap-2 p-4">
@@ -150,12 +150,12 @@ export default function VehicleDetailPage() {
       {/* Quick Actions */}
       <div className="grid grid-cols-3 gap-3 px-4 mb-4">
         <Link to={createPageUrl('Diagnostics') + `?vehicle=${vehicleId}`}>
-          <Card className="p-3 text-center cursor-pointer hover:shadow-md transition-all border-0 bg-gradient-to-br from-red-50 to-white">
+          <Card className="bg-slate-600 text-card-foreground p-3 text-center rounded-xl shadow cursor-pointer hover:shadow-md transition-all border-0 from-red-50 to-white">
             <AlertTriangle className="w-6 h-6 mx-auto text-red-500 mb-1" />
             <p className="text-xs font-medium">Diagnostics</p>
-            {activeCodes.length > 0 && (
-              <Badge className="mt-1 bg-red-100 text-red-700 text-xs">{activeCodes.length}</Badge>
-            )}
+            {activeCodes.length > 0 &&
+            <Badge className="mt-1 bg-red-100 text-red-700 text-xs">{activeCodes.length}</Badge>
+            }
           </Card>
         </Link>
         <Link to={createPageUrl('Parts') + `?vehicle=${vehicleId}`}>
@@ -190,28 +190,28 @@ export default function VehicleDetailPage() {
                 </Button>
               </Link>
             </div>
-            <MaintenanceTimeline 
-              logs={maintenanceLogs} 
-              onComplete={handleCompleteMaintenance}
-            />
+            <MaintenanceTimeline
+              logs={maintenanceLogs}
+              onComplete={handleCompleteMaintenance} />
+
           </TabsContent>
 
           <TabsContent value="codes" className="mt-4 space-y-3">
-            {diagnosticCodes.length === 0 ? (
-              <div className="text-center py-8 text-slate-500">
+            {diagnosticCodes.length === 0 ?
+            <div className="text-center py-8 text-slate-500">
                 <AlertTriangle className="w-10 h-10 mx-auto mb-2 text-slate-300" />
                 <p>No active diagnostic codes</p>
                 <p className="text-sm">Your vehicle is running great!</p>
-              </div>
-            ) : (
-              diagnosticCodes.map(code => (
-                <DiagnosticCodeCard 
-                  key={code.id} 
-                  code={code}
-                  onViewDetails={() => {}}
-                />
-              ))
-            )}
+              </div> :
+
+            diagnosticCodes.map((code) =>
+            <DiagnosticCodeCard
+              key={code.id}
+              code={code}
+              onViewDetails={() => {}} />
+
+            )
+            }
           </TabsContent>
 
           <TabsContent value="specs" className="mt-4">
@@ -244,14 +244,14 @@ export default function VehicleDetailPage() {
           </TabsContent>
         </Tabs>
       </div>
-    </div>
-  );
+    </div>);
+
 }
 
 function Plus({ className }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-    </svg>
-  );
+    </svg>);
+
 }
