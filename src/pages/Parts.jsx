@@ -122,24 +122,24 @@ export default function PartsPage() {
   const selectedVehicleData = vehicles.find(v => v.id === selectedVehicle);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50 p-4 pb-24">
+    <div className="min-h-screen bg-black p-4 lg:p-8">
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">Find Parts</h1>
-        <p className="text-slate-500 text-sm">Compare prices across retailers</p>
+        <h1 className="text-2xl font-bold text-white">Find Parts</h1>
+        <p className="text-zinc-500 text-sm">Compare prices across retailers</p>
       </div>
 
       {/* Vehicle Selector */}
-      <Card className="p-4 mb-4 border-0 shadow-sm">
+      <Card className="p-4 mb-4 bg-zinc-900 border-zinc-800">
         <div className="flex items-center gap-3">
-          <Car className="w-5 h-5 text-slate-400" />
+          <Car className="w-5 h-5 text-zinc-400" />
           <Select value={selectedVehicle} onValueChange={setSelectedVehicle}>
-            <SelectTrigger className="border-0 bg-slate-50">
+            <SelectTrigger className="border-0 bg-black text-white">
               <SelectValue placeholder="Select your vehicle for exact fit parts" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="bg-zinc-900 border-zinc-800">
               {vehicles.map(v => (
-                <SelectItem key={v.id} value={v.id}>
+                <SelectItem key={v.id} value={v.id} className="text-white hover:bg-zinc-800">
                   {v.nickname || `${v.year} ${v.make} ${v.model}`}
                 </SelectItem>
               ))}
@@ -147,29 +147,29 @@ export default function PartsPage() {
           </Select>
         </div>
         {selectedVehicleData && (
-          <Badge variant="outline" className="mt-2 text-xs">
+          <Badge variant="outline" className="mt-2 text-xs border-zinc-700 text-zinc-400">
             Showing exact-fit parts for {selectedVehicleData.year} {selectedVehicleData.make} {selectedVehicleData.model}
           </Badge>
         )}
       </Card>
 
       {/* Search */}
-      <Card className="p-4 mb-6 border-0 shadow-sm">
+      <Card className="p-4 mb-6 bg-zinc-900 border-zinc-800">
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
               placeholder="Search parts (e.g., brake pads, oil filter)"
-              className="pl-10 border-0 bg-slate-50"
+              className="pl-10 border-0 bg-black text-white placeholder:text-zinc-500"
             />
           </div>
           <Button 
             onClick={handleSearch}
             disabled={searching}
-            className="bg-emerald-600 hover:bg-emerald-700"
+            className="bg-red-600 hover:bg-red-700 shadow-lg shadow-red-500/20"
           >
             {searching ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -218,12 +218,12 @@ export default function PartsPage() {
 
       {/* Featured Deals Banner */}
       {searchResults.length === 0 && (
-        <Card className="p-4 mb-6 border-0 shadow-sm bg-gradient-to-r from-emerald-600 to-emerald-700 text-white">
+        <Card className="p-4 mb-6 bg-gradient-to-r from-red-600 to-red-700 border-0 text-white shadow-lg shadow-red-500/20">
           <div className="flex items-center gap-3">
             <TrendingDown className="w-8 h-8" />
             <div>
               <p className="font-bold">Price Drop Alerts</p>
-              <p className="text-sm text-emerald-100">Save up to 40% on popular parts</p>
+              <p className="text-sm text-red-100">Save up to 40% on popular parts</p>
             </div>
           </div>
         </Card>
@@ -231,19 +231,19 @@ export default function PartsPage() {
 
       {/* Parts Grid */}
       {isLoading || searching ? (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {[1, 2, 3, 4].map(i => (
-            <Card key={i} className="h-80 animate-pulse bg-slate-100 border-0" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3, 4, 5, 6].map(i => (
+            <Card key={i} className="h-80 animate-pulse bg-zinc-900 border-zinc-800" />
           ))}
         </div>
       ) : displayParts.length === 0 ? (
         <div className="text-center py-12">
-          <ShoppingBag className="w-16 h-16 mx-auto text-slate-300 mb-4" />
-          <p className="font-medium text-slate-700">No parts found</p>
-          <p className="text-sm text-slate-500">Try a different search or category</p>
+          <ShoppingBag className="w-16 h-16 mx-auto text-zinc-700 mb-4" />
+          <p className="font-medium text-white">No parts found</p>
+          <p className="text-sm text-zinc-500">Try a different search or category</p>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence>
             {displayParts.map((part, idx) => (
               <motion.div
@@ -265,10 +265,10 @@ export default function PartsPage() {
 
       {/* Retailers */}
       <div className="mt-8">
-        <h3 className="text-sm font-medium text-slate-500 mb-3">Trusted Retailers</h3>
+        <h3 className="text-sm font-medium text-zinc-500 mb-3">Trusted Retailers</h3>
         <div className="flex gap-4 overflow-x-auto pb-2">
           {['AutoZone', 'Advance Auto', 'Amazon', 'eBay', 'CarParts.com'].map(retailer => (
-            <Badge key={retailer} variant="outline" className="whitespace-nowrap py-2 px-4">
+            <Badge key={retailer} variant="outline" className="whitespace-nowrap py-2 px-4 border-zinc-700 text-zinc-400">
               {retailer}
             </Badge>
           ))}
