@@ -103,16 +103,16 @@ export default function DiagnosticsPage() {
   const monitorCount = activeCodes.filter(c => c.severity === 'monitor').length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-red-50 p-4 pb-24">
+    <div className="min-h-screen bg-black p-4 lg:p-8">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Diagnostics</h1>
-          <p className="text-slate-500 text-sm">OBD-II Code Analysis</p>
+          <h1 className="text-2xl font-bold text-white">Diagnostics</h1>
+          <p className="text-zinc-500 text-sm">OBD-II Code Analysis</p>
         </div>
         <Button 
           onClick={() => setShowAddModal(true)}
-          className="bg-slate-900 hover:bg-slate-800 rounded-full"
+          className="bg-red-600 hover:bg-red-700 rounded-full shadow-lg shadow-red-500/20"
           disabled={!selectedVehicle}
         >
           <Plus className="w-5 h-5 mr-1" />
@@ -121,15 +121,15 @@ export default function DiagnosticsPage() {
       </div>
 
       {/* Vehicle Selector */}
-      <Card className="p-4 mb-6 border-0 shadow-sm">
-        <Label className="text-sm text-slate-500 mb-2 block">Select Vehicle</Label>
+      <Card className="p-4 mb-6 bg-zinc-900 border-zinc-800">
+        <Label className="text-sm text-zinc-500 mb-2 block">Select Vehicle</Label>
         <Select value={selectedVehicle} onValueChange={setSelectedVehicle}>
-          <SelectTrigger>
+          <SelectTrigger className="bg-black border-zinc-800 text-white">
             <SelectValue placeholder="Choose a vehicle" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="bg-zinc-900 border-zinc-800">
             {vehicles.map(v => (
-              <SelectItem key={v.id} value={v.id}>
+              <SelectItem key={v.id} value={v.id} className="text-white hover:bg-zinc-800">
                 {v.nickname || `${v.year} ${v.make} ${v.model}`}
               </SelectItem>
             ))}
@@ -138,18 +138,18 @@ export default function DiagnosticsPage() {
       </Card>
 
       {/* OBD Connection Status */}
-      <Card className="p-4 mb-6 border-0 shadow-sm bg-gradient-to-r from-slate-100 to-slate-50">
+      <Card className="p-4 mb-6 bg-gradient-to-r from-zinc-900 to-zinc-900/50 border-zinc-800">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-slate-200 rounded-xl">
-              <Bluetooth className="w-5 h-5 text-slate-600" />
+            <div className="p-2 bg-black/50 rounded-xl border border-zinc-800">
+              <Bluetooth className="w-5 h-5 text-zinc-400" />
             </div>
             <div>
-              <p className="font-medium">OBD-II Scanner</p>
-              <p className="text-sm text-slate-500">Not connected</p>
+              <p className="font-medium text-white">OBD-II Scanner</p>
+              <p className="text-sm text-zinc-500">Not connected</p>
             </div>
           </div>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" className="border-zinc-700 text-white hover:bg-zinc-800">
             <Scan className="w-4 h-4 mr-1" />
             Connect
           </Button>
@@ -159,20 +159,20 @@ export default function DiagnosticsPage() {
       {/* Summary Stats */}
       {activeCodes.length > 0 && (
         <div className="grid grid-cols-3 gap-3 mb-6">
-          <Card className="p-3 text-center border-0 shadow-sm bg-gradient-to-br from-red-50 to-white">
+          <Card className="p-3 text-center bg-zinc-900 border-zinc-800">
             <AlertTriangle className="w-5 h-5 mx-auto text-red-500 mb-1" />
-            <p className="text-xl font-bold text-red-600">{criticalCount}</p>
-            <p className="text-xs text-slate-500">Critical</p>
+            <p className="text-xl font-bold text-red-500">{criticalCount}</p>
+            <p className="text-xs text-zinc-500">Critical</p>
           </Card>
-          <Card className="p-3 text-center border-0 shadow-sm bg-gradient-to-br from-amber-50 to-white">
+          <Card className="p-3 text-center bg-zinc-900 border-zinc-800">
             <AlertCircle className="w-5 h-5 mx-auto text-amber-500 mb-1" />
-            <p className="text-xl font-bold text-amber-600">{soonCount}</p>
-            <p className="text-xs text-slate-500">Soon</p>
+            <p className="text-xl font-bold text-amber-500">{soonCount}</p>
+            <p className="text-xs text-zinc-500">Soon</p>
           </Card>
-          <Card className="p-3 text-center border-0 shadow-sm bg-gradient-to-br from-blue-50 to-white">
-            <Eye className="w-5 h-5 mx-auto text-blue-500 mb-1" />
-            <p className="text-xl font-bold text-blue-600">{monitorCount}</p>
-            <p className="text-xs text-slate-500">Monitor</p>
+          <Card className="p-3 text-center bg-zinc-900 border-zinc-800">
+            <Eye className="w-5 h-5 mx-auto text-zinc-400 mb-1" />
+            <p className="text-xl font-bold text-white">{monitorCount}</p>
+            <p className="text-xs text-zinc-500">Monitor</p>
           </Card>
         </div>
       )}
@@ -187,14 +187,14 @@ export default function DiagnosticsPage() {
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2].map(i => (
-              <Card key={i} className="h-32 animate-pulse bg-slate-100 border-0" />
+              <Card key={i} className="h-32 animate-pulse bg-zinc-900 border-zinc-800" />
             ))}
           </div>
         ) : activeCodes.length === 0 ? (
-          <Card className="p-8 text-center border-0 shadow-sm">
+          <Card className="p-8 text-center bg-zinc-900 border-zinc-800">
             <CheckCircle2 className="w-12 h-12 mx-auto text-emerald-500 mb-3" />
-            <p className="font-medium text-emerald-700">All Clear!</p>
-            <p className="text-sm text-slate-500">No active diagnostic codes</p>
+            <p className="font-medium text-emerald-500">All Clear!</p>
+            <p className="text-sm text-zinc-500">No active diagnostic codes</p>
           </Card>
         ) : (
           <div className="space-y-3">
