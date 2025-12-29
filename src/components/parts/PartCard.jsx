@@ -5,15 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Star, ExternalLink, Check, Package, TrendingDown, Award } from "lucide-react";
 
 const categoryColors = {
-  brakes: 'bg-red-100 text-red-700',
-  suspension: 'bg-blue-100 text-blue-700',
-  engine: 'bg-amber-100 text-amber-700',
-  electrical: 'bg-yellow-100 text-yellow-700',
-  interior: 'bg-purple-100 text-purple-700',
-  exterior: 'bg-green-100 text-green-700',
-  performance: 'bg-orange-100 text-orange-700',
-  maintenance: 'bg-slate-100 text-slate-700',
-  other: 'bg-gray-100 text-gray-700'
+  brakes: 'bg-red-600/20 text-red-400 border-red-600/30',
+  suspension: 'bg-blue-600/20 text-blue-400 border-blue-600/30',
+  engine: 'bg-amber-600/20 text-amber-400 border-amber-600/30',
+  electrical: 'bg-yellow-600/20 text-yellow-400 border-yellow-600/30',
+  interior: 'bg-purple-600/20 text-purple-400 border-purple-600/30',
+  exterior: 'bg-green-600/20 text-green-400 border-green-600/30',
+  performance: 'bg-orange-600/20 text-orange-400 border-orange-600/30',
+  maintenance: 'bg-zinc-700/30 text-zinc-400 border-zinc-700/50',
+  other: 'bg-gray-700/30 text-gray-400 border-gray-700/50'
 };
 
 export default function PartCard({ part, onBuy, compact = false }) {
@@ -24,20 +24,20 @@ export default function PartCard({ part, onBuy, compact = false }) {
 
   if (compact) {
     return (
-      <Card className="p-4 border-0 shadow-sm hover:shadow-md transition-all">
+      <Card className="p-4 bg-zinc-900 border-zinc-800 hover:border-red-600/50 transition-all">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-xl bg-slate-100 flex items-center justify-center flex-shrink-0">
+          <div className="w-16 h-16 rounded-xl bg-black flex items-center justify-center flex-shrink-0 border border-zinc-800">
             {part.image_url ? (
               <img src={part.image_url} alt={part.name} className="w-full h-full object-cover rounded-xl" />
             ) : (
-              <Package className="w-8 h-8 text-slate-400" />
+              <Package className="w-8 h-8 text-zinc-600" />
             )}
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-semibold truncate">{part.name}</h4>
-            <p className="text-sm text-slate-500">{part.brand}</p>
+            <h4 className="font-semibold truncate text-white">{part.name}</h4>
+            <p className="text-sm text-zinc-500">{part.brand}</p>
             {bestPrice && (
-              <p className="text-lg font-bold text-emerald-600">${bestPrice.price?.toFixed(2)}</p>
+              <p className="text-lg font-bold text-red-500">${bestPrice.price?.toFixed(2)}</p>
             )}
           </div>
         </div>
@@ -46,23 +46,23 @@ export default function PartCard({ part, onBuy, compact = false }) {
   }
 
   return (
-    <Card className="overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all">
+    <Card className="overflow-hidden shadow-lg hover:border-red-600/50 transition-all bg-zinc-900 border-zinc-800">
       {/* Image */}
-      <div className="relative h-48 bg-slate-100">
+      <div className="relative h-48 bg-black">
         {part.image_url ? (
           <img src={part.image_url} alt={part.name} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <Package className="w-16 h-16 text-slate-300" />
+            <Package className="w-16 h-16 text-zinc-700" />
           </div>
         )}
         
         <div className="absolute top-3 left-3 flex gap-2">
-          <Badge className={`${categoryColors[part.category]} border-0`}>
+          <Badge className={`${categoryColors[part.category]} border`}>
             {part.category?.replace('_', ' ')}
           </Badge>
           {part.is_oem && (
-            <Badge className="bg-slate-900 text-white border-0">OEM</Badge>
+            <Badge className="bg-zinc-800 text-white border-zinc-700">OEM</Badge>
           )}
         </div>
       </div>
@@ -70,8 +70,8 @@ export default function PartCard({ part, onBuy, compact = false }) {
       {/* Content */}
       <div className="p-4">
         <div className="mb-3">
-          <h3 className="font-bold text-lg line-clamp-2">{part.name}</h3>
-          <p className="text-sm text-slate-500">{part.brand} • {part.part_number}</p>
+          <h3 className="font-bold text-lg line-clamp-2 text-white">{part.name}</h3>
+          <p className="text-sm text-zinc-500">{part.brand} • {part.part_number}</p>
         </div>
 
         {/* Price Comparison */}
@@ -80,21 +80,21 @@ export default function PartCard({ part, onBuy, compact = false }) {
             {sortedPrices.slice(0, 3).map((price, idx) => (
               <div 
                 key={idx} 
-                className={`flex items-center justify-between p-2 rounded-lg ${idx === 0 ? 'bg-emerald-50' : 'bg-slate-50'}`}
+                className={`flex items-center justify-between p-2 rounded-lg ${idx === 0 ? 'bg-red-600/10 border border-red-600/20' : 'bg-black/30 border border-zinc-800'}`}
               >
                 <div className="flex items-center gap-2">
-                  {idx === 0 && <TrendingDown className="w-4 h-4 text-emerald-600" />}
+                  {idx === 0 && <TrendingDown className="w-4 h-4 text-red-500" />}
                   {price === bestRated && idx !== 0 && <Award className="w-4 h-4 text-amber-500" />}
-                  <span className="text-sm font-medium">{price.retailer}</span>
+                  <span className="text-sm font-medium text-white">{price.retailer}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   {price.rating && (
-                    <div className="flex items-center gap-1 text-sm text-slate-500">
+                    <div className="flex items-center gap-1 text-sm text-zinc-400">
                       <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                       {price.rating}
                     </div>
                   )}
-                  <span className={`font-bold ${idx === 0 ? 'text-emerald-600' : 'text-slate-900'}`}>
+                  <span className={`font-bold ${idx === 0 ? 'text-red-500' : 'text-white'}`}>
                     ${price.price?.toFixed(2)}
                   </span>
                   {price.in_stock ? (
@@ -111,7 +111,7 @@ export default function PartCard({ part, onBuy, compact = false }) {
         {/* Best Price CTA */}
         {bestPrice && (
           <Button 
-            className="w-full bg-emerald-600 hover:bg-emerald-700"
+            className="w-full bg-red-600 hover:bg-red-700 shadow-lg shadow-red-500/20"
             onClick={() => onBuy?.(part, bestPrice)}
           >
             Buy for ${bestPrice.price?.toFixed(2)} at {bestPrice.retailer}
