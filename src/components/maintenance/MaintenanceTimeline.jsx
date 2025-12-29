@@ -3,21 +3,21 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { format, isPast, isFuture, differenceInDays } from "date-fns";
-import { 
-  Droplets, 
-  Disc, 
-  Circle, 
-  Zap, 
-  Filter, 
-  Battery, 
+import {
+  Droplets,
+  Disc,
+  Circle,
+  Zap,
+  Filter,
+  Battery,
   Settings,
   ClipboardCheck,
   Wrench,
   Calendar,
   CheckCircle2,
   AlertCircle,
-  Clock
-} from "lucide-react";
+  Clock } from
+"lucide-react";
 
 const typeConfig = {
   oil_change: { icon: Droplets, color: 'bg-amber-500', label: 'Oil Change' },
@@ -76,9 +76,9 @@ export default function MaintenanceTimeline({ logs, onComplete, onEdit }) {
         return (
           <div key={log.id} className="relative flex gap-4">
             {/* Timeline line */}
-            {index < sortedLogs.length - 1 && (
-              <div className="absolute left-5 top-12 w-0.5 h-full bg-slate-200" />
-            )}
+            {index < sortedLogs.length - 1 &&
+            <div className="absolute left-5 top-12 w-0.5 h-full bg-slate-200" />
+            }
 
             {/* Icon */}
             <div className={`relative z-10 w-10 h-10 rounded-full ${config.color} flex items-center justify-center flex-shrink-0 shadow-md`}>
@@ -86,11 +86,11 @@ export default function MaintenanceTimeline({ logs, onComplete, onEdit }) {
             </div>
 
             {/* Content */}
-            <Card className="flex-1 p-4 border-0 shadow-sm hover:shadow-md transition-shadow">
+            <Card className="bg-zinc-900 text-card-foreground p-4 rounded-xl flex-1 border-0 shadow-sm hover:shadow-md transition-shadow">
               <div className="flex items-start justify-between mb-2">
                 <div>
-                  <h4 className="font-semibold text-slate-900">{log.title}</h4>
-                  <p className="text-sm text-slate-500">
+                  <h4 className="text-slate-50 font-semibold">{log.title}</h4>
+                  <p className="text-zinc-500 text-sm">
                     {format(new Date(log.service_date || log.next_due_date), 'MMM d, yyyy')}
                     {log.mileage_at_service && ` • ${log.mileage_at_service.toLocaleString()} mi`}
                   </p>
@@ -98,43 +98,43 @@ export default function MaintenanceTimeline({ logs, onComplete, onEdit }) {
                 {statusBadge(status)}
               </div>
 
-              {log.description && (
-                <p className="text-sm text-slate-600 mb-3">{log.description}</p>
-              )}
+              {log.description &&
+              <p className="text-sm text-slate-600 mb-3">{log.description}</p>
+              }
 
-              <div className="flex items-center justify-between">
+              <div className="bg-transparent text-zinc-950 flex items-center justify-between">
                 <div className="flex gap-4 text-sm text-slate-500">
-                  {log.cost && (
-                    <span>${log.cost.toLocaleString()}</span>
-                  )}
-                  {log.shop_name && (
-                    <span>{log.shop_name}</span>
-                  )}
+                  {log.cost &&
+                  <span>${log.cost.toLocaleString()}</span>
+                  }
+                  {log.shop_name &&
+                  <span>{log.shop_name}</span>
+                  }
                 </div>
                 
-                {status !== 'completed' && (
-                  <Button 
-                    size="sm" 
-                    variant="outline"
-                    onClick={() => onComplete?.(log)}
-                  >
+                {status !== 'completed' &&
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => onComplete?.(log)}>
+
                     <CheckCircle2 className="w-4 h-4 mr-1" />
                     Mark Complete
                   </Button>
-                )}
+                }
               </div>
             </Card>
-          </div>
-        );
+          </div>);
+
       })}
 
-      {logs.length === 0 && (
-        <div className="text-center py-12 text-slate-500">
+      {logs.length === 0 &&
+      <div className="text-center py-12 text-slate-500">
           <Wrench className="w-12 h-12 mx-auto mb-3 text-slate-300" />
           <p>No maintenance records yet</p>
           <p className="text-sm">Add your first service to start tracking</p>
         </div>
-      )}
-    </div>
-  );
+      }
+    </div>);
+
 }
