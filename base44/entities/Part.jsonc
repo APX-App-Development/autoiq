@@ -1,0 +1,92 @@
+{
+  "name": "Part",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "part_number": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "brakes",
+        "suspension",
+        "engine",
+        "electrical",
+        "interior",
+        "exterior",
+        "performance",
+        "maintenance",
+        "other"
+      ]
+    },
+    "brand": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "compatible_vehicles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "year_start": {
+            "type": "number"
+          },
+          "year_end": {
+            "type": "number"
+          },
+          "make": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "engine": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "prices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "retailer": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number"
+          },
+          "shipping": {
+            "type": "number"
+          },
+          "rating": {
+            "type": "number"
+          },
+          "in_stock": {
+            "type": "boolean"
+          },
+          "affiliate_url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "is_oem": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "name",
+    "category"
+  ]
+}

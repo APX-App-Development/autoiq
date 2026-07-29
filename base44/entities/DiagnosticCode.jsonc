@@ -1,0 +1,51 @@
+{
+  "name": "DiagnosticCode",
+  "type": "object",
+  "properties": {
+    "vehicle_id": {
+      "type": "string",
+      "description": "Reference to the vehicle"
+    },
+    "code": {
+      "type": "string",
+      "description": "OBD-II diagnostic trouble code"
+    },
+    "description": {
+      "type": "string"
+    },
+    "ai_explanation": {
+      "type": "string",
+      "description": "Plain English AI explanation"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "critical",
+        "soon",
+        "monitor"
+      ],
+      "default": "monitor"
+    },
+    "suggested_fix": {
+      "type": "string"
+    },
+    "estimated_cost_min": {
+      "type": "number"
+    },
+    "estimated_cost_max": {
+      "type": "number"
+    },
+    "is_resolved": {
+      "type": "boolean",
+      "default": false
+    },
+    "resolved_date": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "vehicle_id",
+    "code"
+  ]
+}

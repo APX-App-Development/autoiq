@@ -1,0 +1,65 @@
+{
+  "name": "Vehicle",
+  "type": "object",
+  "properties": {
+    "vin": {
+      "type": "string",
+      "description": "Vehicle Identification Number"
+    },
+    "nickname": {
+      "type": "string",
+      "description": "User-friendly name for the vehicle"
+    },
+    "year": {
+      "type": "number"
+    },
+    "make": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "trim": {
+      "type": "string"
+    },
+    "engine": {
+      "type": "string"
+    },
+    "drivetrain": {
+      "type": "string"
+    },
+    "transmission": {
+      "type": "string"
+    },
+    "fuel_type": {
+      "type": "string"
+    },
+    "mileage": {
+      "type": "number"
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "color": {
+      "type": "string"
+    },
+    "purchase_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "last_service_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "is_primary": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "vin",
+    "year",
+    "make",
+    "model"
+  ]
+}

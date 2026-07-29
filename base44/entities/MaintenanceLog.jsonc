@@ -1,0 +1,66 @@
+{
+  "name": "MaintenanceLog",
+  "type": "object",
+  "properties": {
+    "vehicle_id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "oil_change",
+        "brakes",
+        "tires",
+        "fluids",
+        "filters",
+        "battery",
+        "transmission",
+        "inspection",
+        "other"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "service_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "mileage_at_service": {
+      "type": "number"
+    },
+    "next_due_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "next_due_mileage": {
+      "type": "number"
+    },
+    "cost": {
+      "type": "number"
+    },
+    "shop_name": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "is_scheduled": {
+      "type": "boolean",
+      "default": false,
+      "description": "True if this is a future scheduled maintenance"
+    },
+    "is_completed": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "vehicle_id",
+    "type",
+    "title"
+  ]
+}

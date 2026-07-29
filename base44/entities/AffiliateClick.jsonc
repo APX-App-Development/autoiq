@@ -1,0 +1,29 @@
+{
+  "name": "AffiliateClick",
+  "type": "object",
+  "properties": {
+    "part_id": {
+      "type": "string"
+    },
+    "retailer": {
+      "type": "string"
+    },
+    "price_at_click": {
+      "type": "number"
+    },
+    "converted": {
+      "type": "boolean",
+      "default": false
+    },
+    "commission": {
+      "type": "number"
+    },
+    "user_agent": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "part_id",
+    "retailer"
+  ]
+}
