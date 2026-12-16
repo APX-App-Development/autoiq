@@ -29,7 +29,7 @@ Local Chromium with software WebGL used the workshop source and a mock SDK. Desk
 ## Release gates and next work
 
 1. Exercise isolated test accounts in Base44. Confirm owner isolation for Vehicle and ModBuild, denied cross-user updates, admin-only uploads, draft invisibility, listing and unlisting, and storage limits. Recheck earlier Garage and VehicleDetail flows and service history. Review other legacy entity permissions separately.
-2. Test physical iOS/Android devices, long sessions, GPU pressure, selection after camera rotation, multi-touch, context restoration and high-detail models. Undo after switching external assets may require reopening the saved snapshot. Builds and assets load in pages. Parts remain limited to the first 100.
+2. Test physical iOS/Android devices, long sessions, GPU pressure, selection after camera rotation, multi-touch, context restoration and high-detail models. Undo after switching external assets may require reopening the saved snapshot. Builds, assets and parts load in pages.
 3. Obtain licensed, separate meshes for the 2011 Camaro 2SS and 2020 Silverado 2500HD, including generation, trim and cab/bed metadata. Require commercial display, modification and redistribution rights, including textures and branding. Verify body dimensions and hub centers before exact previews. No exact models are included.
 4. Add server-side file inspection, storage quotas, protected object storage, deployment review, per-mesh anchors, model revisions, material mapping, compressed textures and LOD. Avoid trusting client validation alone. The current admin controls are for trusted administrators.
 5. Add authoritative VIN and fitment sources, licensed part feeds, provenance, price freshness and retailer URL verification before enabling checkout links. Manual status and budget entries are personal planning records. Never infer bolt pattern, load rating, brake clearance or safe fitment from appearance.
@@ -99,3 +99,6 @@ Chrome private branch /Modspec rendered generic coupe, Eco orbit from front to r
 
 ### 2026-12-16 ET — Snapshot validation
 Reject malformed parts, nonnumeric costs, local preview references and invalid settings before model loading or state replacement. Restore missing optional fields from chassis defaults to avoid carrying over the previous build. No stored data rewritten. All 63 Node tests and production build passed with stale browser data warnings. Pending authenticated browser regression for older snapshots.
+
+### 2026-12-16 ET — Catalog paging and exact record references
+Parts and wheel reference selectors support additional 50-row pages. Filter applies to loaded pages. Fetch off-page links by ID and warn if unavailable without substituting another part. Catalog links are planning references only. All 66 Node tests and Vite build passed with stale browser data warnings. Pending live multi-page account checks and independent fitment evidence.
