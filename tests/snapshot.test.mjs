@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { stock, restore } from "../src/modspec/model.js";
-import { snapshot, restoreAssets } from "../src/modspec/snapshot.js";
-const row = {id:"rim",slot:"wheel",revision:"1",file_uri:"private"};
+import { snapshot, restoreAssets, modelDigest } from "../src/modspec/snapshot.js";
+const sha256 = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+const row = {sha256,id:"rim",slot:"wheel",revision:"1",file_uri:"private"};
 const build = stock();
 build.front.asset = build.rear.asset = row.id;
 const saved = restore(snapshot(build,{rim:row}));
 test("shared wheels pin one revision without private file data", async () => {
-  assert.deepEqual(saved.assetVersions,[{id:"rim",slot:"wheel",revision:"1"}]);
+  assert.deepEqual(saved.assetVersions,[{sha256,id:"rim",slot:"wheel",revision:"1"}]);
   let count = 0;
   await restoreAssets(saved,()=>row,()=>{count++;return row;});
   assert.equal(count,1);
@@ -22,4 +23,21 @@ test("stale cache fails while legacy builds accept matching slots",async () => {
   await assert.rejects(restoreAssets(saved,()=>row,()=>({...row,revision:"0"})),/revision/);
   await restoreAssets(build,()=>row,()=>row);
   assert.throws(()=>snapshot(build,{}),/Missing/);
+});
+test("same revision replacement blocked even with cached original", async () => {
+  const bytes = new TextEncoder().encode("abc");
+  assert.equal(await modelDigest(bytes,sha256,row),sha256);
+  bytes[2]++;
+  await assert.rejects(restoreAssets(saved,()=>row,async (id,meta,expected)=>{
+    await modelDigest(bytes,expected,row);
+    return row;
+  }),/file changed/);
+  await assert.rejects(modelDigest(bytes,undefined,row),/Cached model/);
+});
+test("legacy revision-only snapshots reopen and new saves require hashes", async () => {
+  const old = structuredClone(saved);
+  delete old.assetVersions[0].sha256;
+  await restoreAssets(old,()=>row,()=>row);
+  assert.throws(()=>snapshot(build,{rim:{...row,sha256:undefined}}),/fingerprint/);
+  await assert.rejects(restoreAssets(saved,()=>row,()=>({...row,sha256:"0".repeat(64)})),/file changed/);
 });
