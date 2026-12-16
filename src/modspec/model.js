@@ -104,3 +104,14 @@ export function validate(buffer) {
   return doc;
 }
 
+
+// Asset IDs are independent of the rendered scene and persisted in builds.
+export function assetIds(v) {
+  return [...new Set([v.bodyAsset, v.front.asset, v.rear.asset].filter(Boolean))];
+}
+export function attachAsset(v, item, side, both) {
+  if (item.slot === "body") return { bodyAsset: item.id };
+  if (item.slot !== "wheel") throw Error("Unsupported asset slot");
+  return Object.fromEntries((both ? ["front", "rear"] : [side]).map(k =>
+    [k, { ...v[k], asset: item.id }]));
+}

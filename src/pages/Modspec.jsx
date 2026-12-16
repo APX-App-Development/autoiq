@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
-import { stock, fields, restore, radius, mph, poke } from "../modspec/model.js";
+import { stock, fields, restore, radius, mph, poke, assetIds, attachAsset } from "../modspec/model.js";
 import "../modspec/style.css";
 
 export default function Modspec() {
@@ -10,7 +10,7 @@ export default function Modspec() {
     [parts, P] = useState([]),
     [saves, S] = useState([]),
     [assets, A] = useState([]),
-    [asset, M] = useState(null);
+    [loaded, M] = useState({});
   const [v, V] = useState(() => stock()),
     [tab, T] = useState("Wheels"),
     [side, F] = useState("front"),
@@ -37,7 +37,8 @@ export default function Modspec() {
     future = useRef([]),
     host = useRef(null),
     engine = useRef(null),
-    root = useRef(null);
+    root = useRef(null),
+    cache = useRef({});
   const db = base44.entities,
     a = v[side],
     initial = stock(v.kind),
@@ -101,7 +102,7 @@ export default function Modspec() {
           }
         });
         engine.current = api;
-        api.update(v, asset, null);
+        api.update(v, loaded, null);
         const canvas = host.current.firstChild;
         canvas.onwebglcontextlost = (e) => {
           e.preventDefault();
@@ -123,19 +124,34 @@ export default function Modspec() {
   useEffect(() => {
     engine.current?.update(
       compare ? stock(v.kind) : v,
-      compare ? null : asset,
+      compare ? {} : loaded,
       !compare && tab === "Wheels" && !both ? side : null,
     );
-  }, [v, compare, asset, side, both, tab, ready]);
-  useEffect(
-    () => () => {
-      asset?.mesh.traverse((m) => {
+  }, [v, compare, loaded, side, both, tab, ready]);
+  useEffect(() => () => {
+    for (const item of Object.values(cache.current)) {
+      item.mesh.traverse(m => {
         m.geometry?.dispose();
-        m.material?.dispose?.();
+        for (const material of [].concat(m.material || [])) material.dispose();
       });
-    },
-    [asset],
-  );
+    }
+    cache.current = {};
+  }, []);
+  // Undo/redo and saved versions may reference assets not currently visible.
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    Promise.all(assetIds(v).filter(id => id !== "preview" && !cache.current[id])
+      .map(id => fetchAsset(id))).catch(e => {
+        if (active) H(e.message || "Unable to load build assets");
+      });
+    return () => { active = false; };
+  }, [v.bodyAsset, v.front.asset, v.rear.asset, user]);
+  function storeAsset(item) {
+    cache.current = { ...cache.current, [item.id]: item };
+    M(cache.current);
+    return item;
+  }
   function change(diff) {
     past.current = [...past.current.slice(-49), v];
     future.current = [];
@@ -183,26 +199,19 @@ export default function Modspec() {
   }
   async function load(b) {
     const next = restore(b.configuration);
-    const id = next.bodyAsset || next.front.asset || next.rear.asset;
-    if (id) await fetchAsset(id);
-    else M(null);
+    await Promise.all(assetIds(next).map(fetchAsset));
     change(next);
     N(b.name);
   }
   async function fetchAsset(id) {
+    if (cache.current[id]) return cache.current[id];
     const row = await db.ModAsset.get(id);
     if (!row || (!admin && !row.published)) throw Error("Asset unavailable");
     const { decode } = await import("../modspec/studio.js");
     const bytes = Uint8Array.from(atob(row.payload), (c) => c.charCodeAt(0));
-    M(await decode(bytes.buffer, row));
+    return storeAsset(await decode(bytes.buffer, row));
   }
   function attach(item) {
-    const front = { ...v.front, asset: null },
-      rear = { ...v.rear, asset: null };
-    if (item.slot === "wheel") {
-      if (both || side === "front") front.asset = item.id;
-      if (both || side === "rear") rear.asset = item.id;
-    }
     const product = parts.find((p) => p.id === item.part_id);
     const products =
       product && !v.products.some((p) => p.id === product.id)
@@ -219,9 +228,7 @@ export default function Modspec() {
         : v.products;
     change({
       products,
-      bodyAsset: item.slot === "body" ? item.id : null,
-      front,
-      rear,
+      ...attachAsset(v, item, side, both),
     });
   }
   async function preview(file) {
@@ -233,11 +240,12 @@ export default function Modspec() {
       throw Error("Choose a GLB up to 500 KB");
     const bytes = await file.arrayBuffer();
     const { decode } = await import("../modspec/studio.js");
+    if (assetIds(v).includes("preview")) throw Error("Save the active draft or replace its slot before previewing another file");
     const obj = await decode(bytes, { ...meta, id: "preview" });
     let raw = "";
     for (const b of new Uint8Array(bytes)) raw += String.fromCharCode(b);
     G({ ...meta, payload: btoa(raw) });
-    M(obj);
+    storeAsset(obj);
     attach(obj);
   }
   const car = cars.find((c) => c.id === v.vehicle);
@@ -249,7 +257,10 @@ export default function Modspec() {
       ),
     });
   }
-  const custom = v.bodyAsset || v.front.asset || v.rear.asset;
+  const selectedIds = assetIds(v);
+  const custom = selectedIds.length > 0;
+  const missing = selectedIds.some(id => !loaded[id]);
+  const unsavable = missing || selectedIds.includes("preview");
   const sections = ["Wheels", "Stance", "Paint", "Parts", "Builds", "Assets"];
   function range(label, key, value, min, max, step, unit, fn) {
     return (
@@ -294,8 +305,7 @@ export default function Modspec() {
           disabled={
             !user ||
             busy ||
-            custom === "preview" ||
-            (!!custom && custom !== asset?.id)
+            unsavable
           }
           onClick={() => run(save)}
         >
@@ -371,7 +381,7 @@ export default function Modspec() {
             </p>
           )}
           <div className="ms-scroll">
-            {custom && custom !== asset?.id && (
+            {missing && (
               <p role="alert">Asset offline. Showing generic geometry.</p>
             )}
             {compare && <p>Stock preview · Editing returns to your build.</p>}
@@ -571,8 +581,7 @@ export default function Modspec() {
                   disabled={
                     !user ||
                     busy ||
-                    custom === "preview" ||
-                    (!!custom && custom !== asset?.id)
+                    unsavable
                   }
                   onClick={() => run(save)}
                 >
@@ -719,8 +728,7 @@ export default function Modspec() {
                       className={v.kind === k && !custom ? "on" : ""}
                       key={k}
                       onClick={() => {
-                        change({ ...stock(k), bodyAsset: null });
-                        M(null);
+                        change({ ...stock(k), bodyAsset: null, vehicle: v.vehicle, identity: v.identity });
                         G(null);
                       }}
                     >
@@ -729,8 +737,8 @@ export default function Modspec() {
                   ))}
                 </div>
                 <p>
-                  Changing chassis resets the configuration. One external asset
-                  at a time. Wheels follow the selected axle.
+                  Changing chassis resets the configuration. Body and wheel assets
+                  can coexist. Wheel assets follow the selected axle.
                 </p>
                 {assets.map((item) => (
                   <div key={item.id}>
@@ -844,8 +852,13 @@ export default function Modspec() {
                           const row = await db.ModAsset.create(draft);
                           G(null);
                           await assetList();
-                          M({ ...asset, id: row.id });
-                          attach(row);
+                          const previewAsset = cache.current.preview;
+                          storeAsset({ ...previewAsset, id: row.id });
+                          change({
+                            bodyAsset: v.bodyAsset === "preview" ? row.id : v.bodyAsset,
+                            front: { ...v.front, asset: v.front.asset === "preview" ? row.id : v.front.asset },
+                            rear: { ...v.rear, asset: v.rear.asset === "preview" ? row.id : v.rear.asset }
+                          });
                           E("Draft stored");
                         })
                       }

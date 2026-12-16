@@ -19,6 +19,16 @@ function put(parent, geometry, material, x = 0, y = 0, z = 0) {
 function box(p, m, x, y, z, w, h, d, r = 0.015) {
   return put(p, new RoundedBoxGeometry(w, h, d, 2, r), m, x, y, z);
 }
+// Independent GPU resources: releasing a rendered car must not invalidate cached assets.
+function cloneAsset(source) {
+  const copy = source.clone(true);
+  copy.traverse(m => {
+    if (m.geometry) m.geometry = m.geometry.clone();
+    if (m.material) m.material = Array.isArray(m.material)
+      ? m.material.map(material => material.clone()) : m.material.clone();
+  });
+  return copy;
+}
 export function wheel(a, custom) {
   const g = new T.Group(),
     rubber = mat(0x17191d, 0, 0.85),
@@ -68,7 +78,7 @@ export function wheel(a, custom) {
   disk(0.15, 0.018, w / 2 - 0.065, disc);
   box(g, mat(a.brake), -0.126, 0, w / 2 - 0.044, 0.054, 0.146, 0.043);
   if (custom) {
-    let c = custom.clone();
+    let c = cloneAsset(custom);
     c.scale.setScalar((h * 2) / custom.userData.span);
     c.position.z = w / 2;
     g.add(c);
@@ -116,7 +126,10 @@ export function wheel(a, custom) {
   }
   return g;
 }
-export function vehicle(v, custom) {
+export function vehicle(v, assets = {}) {
+  // Accept the older single-asset shape for existing callers.
+  const lookup = id => id && (assets.id === id ? assets : assets[id]);
+  const customBody = lookup(v.bodyAsset);
   const truck = v.kind === "Pickup",
     L = truck ? 2.88 : 2.26,
     B = truck ? 1.77 : 1.36,
@@ -142,8 +155,8 @@ export function vehicle(v, custom) {
     for (const side of [-1, 1]) {
       const part = wheel(
         a,
-        custom?.slot === "wheel" && v[key].asset === custom.id
-          ? custom.mesh
+        lookup(a.asset)?.slot === "wheel"
+          ? lookup(a.asset).mesh
           : null,
       );
       part.name = key;
@@ -160,11 +173,11 @@ export function vehicle(v, custom) {
   }
   body.position.y = (heights[0] + heights[1]) / 2;
   body.rotation.z = Math.atan2(heights[0] - heights[1], 2 * B);
-  if (custom?.slot === "body" && v.bodyAsset === custom.id) {
-    let m = custom.mesh.clone();
-    m.scale.setScalar((2 * L) / custom.mesh.userData.span);
-    m.position.y = custom.raise;
-    m.rotation.y = (custom.yaw * Math.PI) / 180;
+  if (customBody?.slot === "body") {
+    let m = cloneAsset(customBody.mesh);
+    m.scale.setScalar((2 * L) / customBody.mesh.userData.span);
+    m.position.y = customBody.raise;
+    m.rotation.y = (customBody.yaw * Math.PI) / 180;
     body.add(m);
     return root;
   }
