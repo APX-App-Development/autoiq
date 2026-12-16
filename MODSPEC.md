@@ -60,3 +60,6 @@ New snapshots pin SHA-256 of GLB bytes. Reopen rereads each unique asset even on
 
 ### 2026-12-16 ET — Stalled private downloads
 45 seconds of inactivity ends a pending read. Signing replies arriving after timeout cannot initiate fetch. Each chunk resets the deadline. Retry stays manual to avoid duplicate requests. All 29 Node tests passed including simulated late signing, stream abort and lock release. Vite build passed with stale browser data warnings. Still verify on throttled mobile networks with authenticated storage.
+
+### 2026-12-16 ET — Body identity comparison
+GLB authors can set extras.modspecVehicle on the active scene with year, make, model and trim. Compare against the selected Garage record only. Conflicts override missing labels. No geometry or fitment certification. All 31 Node tests passed including actual Three.js decoding of a synthetic triangle GLB. Vite build passed with stale browser data warnings. Next verify UI on small screens and assess generation, cab and bed data when available.
