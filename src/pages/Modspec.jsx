@@ -1,3 +1,4 @@
+import { createPager } from "../modspec/pages.js";
 import { acceptDecoded, prunePreviews, releaseAssets } from "../modspec/cache.js";
 import { isPreview, previewId, promote } from "../modspec/preview.js";
 import { bodyStatus } from "../modspec/identity.js";
@@ -14,8 +15,8 @@ export default function Modspec() {
   const [user, U] = useState(null),
     [cars, C] = useState([]),
     [parts, P] = useState([]),
-    [saves, S] = useState([]),
-    [assets, A] = useState([]),
+    [{ items: saves, more: moreSaves }, S] = useState({items:[], more:false}),
+    [{ items: assets, more: moreAssets }, A] = useState({items:[], more:false}),
     [loaded, M] = useState({});
   const [v, V] = useState(() => stock()),
     [tab, T] = useState("Wheels"),
@@ -50,18 +51,16 @@ export default function Modspec() {
     initial = stock(v.kind),
     ref = initial[side];
   const admin = user?.role === "admin";
-  const saveList = async () => S(await db.ModBuild.list("-created_date", 100));
-  const assetList = async () =>
-    A(
-      await db.ModAsset.list("-created_date", 50, 0, [
-        "id",
-        "name",
-        "revision",
-        "slot",
-        "published",
-        "part_id",
-      ]),
-    );
+  const [pageSaves] = useState(() => createPager(50, S));
+  const [pageAssets] = useState(() => createPager(50, A));
+  const saveList = (append = false) => pageSaves(
+    (limit, skip) => db.ModBuild.list("-created_date", limit, skip), append
+  );
+  const assetList = (append = false) => pageAssets(
+    (limit, skip) => db.ModAsset.list("-created_date", limit, skip, [
+      "id", "name", "revision", "slot", "published", "part_id",
+    ]), append
+  );
   useEffect(() => {
     base44.auth
       .me()
@@ -632,6 +631,11 @@ export default function Modspec() {
                     {b.name} · {new Date(b.created_date).toLocaleString()}
                   </button>
                 ))}
+                {moreSaves && (
+                  <button disabled={busy} onClick={() => run(() => saveList(true))}>
+                    Load older snapshots
+                  </button>
+                )}
                 {!saves.length && <p>No saved versions.</p>}
               </>
             )}
@@ -806,6 +810,11 @@ export default function Modspec() {
                     )}
                   </div>
                 ))}
+                {moreAssets && (
+                  <button disabled={busy} onClick={() => run(() => assetList(true))}>
+                    Load more assets
+                  </button>
+                )}
                 {admin && (
                   <>
                     <h3>Admin / GLB studio</h3>
