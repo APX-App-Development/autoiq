@@ -75,3 +75,6 @@ Lift, camber, spacer and offset edits update transforms on the existing assembly
 
 ### 2026-12-16 ET — Two-sided axle selection
 Both outward wheel faces now share reusable selection geometry outside the vehicle raycast tree. Markers track tire and rim width, radius, camber and stance. All 43 Node tests passed including 100 alternating axle updates and shared resource disposal. Production build passed with stale browser data warnings. Pending visual orbit checks on mobile browsers with imported wheels.
+
+### 2026-12-16 ET — Bound garage drawing buffers
+Use one physical resize per changed buffer size. CSS retains stage coverage. Respect WebGL dimension limits and cap pixel count at 1920 × 1080 times quality squared, up to 8.29 MP. PNG exports inherit this cap. All 46 Node tests passed including mock portrait, 8K and hardware limits. Production build passed with stale browser data warnings. Pending physical WebGL memory, touch targeting and PNG checks on mobile.
