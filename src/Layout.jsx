@@ -1,11 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Car, AlertTriangle, ShoppingBag, Wrench, MessageCircle, Menu, X } from 'lucide-react';
+import { Box, Car, AlertTriangle, ShoppingBag, Wrench, MessageCircle, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const navItems = [
   { name: 'Garage', icon: Car, page: 'Garage' },
+  { name:'MODSPEC', icon: Box, page:'Modspec' },
   { name: 'Diagnostics', icon: AlertTriangle, page: 'Diagnostics' },
   { name: 'Parts', icon: ShoppingBag, page: 'Parts' },
   { name: 'Service', icon: Wrench, page: 'Maintenance' },
@@ -16,6 +17,7 @@ export default function Layout({ children, currentPageName }) {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   
   // Pages that should hide the bottom nav
+  if (currentPageName === 'Modspec') return children;
   const hideNav = ['VehicleDetail'].includes(currentPageName);
 
   return (
