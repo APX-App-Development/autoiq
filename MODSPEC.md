@@ -54,3 +54,6 @@ Tag standard or physical rim materials modspec_rim for per-axle color using exis
 
 ### 2026-12-16 ET — Snapshot revision checks
 New snapshots store asset ID, slot and declared revision. Reopen checks current records and decoded cache before applying. Legacy builds cannot detect historical changes. Same-revision file replacement remains undetectable. Next validate authenticated browser round trips and consider content hashes. All 25 Node tests passed with simulated reads. Vite build passed with stale browser data warnings.
+
+### 2026-12-16 ET — File fingerprints
+New snapshots pin SHA-256 of GLB bytes. Reopen rereads each unique asset even on cache hits and checks the bytes before decoding or using cached geometry. Older snapshots lack historical hashes. Additional bandwidth is required. All 27 Node tests passed including a known digest, changed bytes and legacy snapshots. Production build passed with stale browser data warnings. Pending authenticated browser checks for private downloads, secure-context Web Crypto and mobile latency.
