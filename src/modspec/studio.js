@@ -1,3 +1,4 @@
+import { viewportSizer } from "./viewport.js";
 import { axleSelection } from "./selection.js";
 import { applyFinish } from "./finish.js";
 import { aspectScale, reframe } from "./framing.mjs";
@@ -42,6 +43,7 @@ export function studio(host, select) {
     preserveDrawingBuffer: true,
   });
   const el = renderer.domElement;
+  const sizeBuffer = viewportSizer(renderer);
   host.appendChild(el);
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -133,8 +135,7 @@ export function studio(host, select) {
   function resize() {
     const { clientWidth: w, clientHeight: h } = host;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, quality));
-    renderer.setSize(w, h);
+    sizeBuffer(w, h, window.devicePixelRatio, quality);
     reframe(cam, controls, w / h);
     draw();
   }
