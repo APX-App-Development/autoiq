@@ -1,7 +1,7 @@
 const fields = ["year", "make", "model", "trim"];
 function normalize(key, value) {
-  if (key === "year") return /^(19|20)\d{2}$/.test(String(value)) &&
-    ["number","string"].includes(typeof value) ? String(value) : "";
+  if (key === "year") return ["number","string"].includes(typeof value) &&
+    /^(19|20)[0-9]{2}$/.test(String(value)) ? String(value) : "";
   if (typeof value !== "string" || value.length > 100) return "";
   return value.trim().replace(/\s+/g, " ").toLowerCase();
 }
