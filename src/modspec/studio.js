@@ -1,3 +1,4 @@
+import { axleSelection } from "./selection.js";
 import { applyFinish } from "./finish.js";
 import { aspectScale, reframe } from "./framing.mjs";
 import { tapTracker } from "./tap.mjs";
@@ -103,8 +104,9 @@ export function studio(host, select) {
     last,
     lastAsset,
     frame,
-    quality = 1.45,
-    highlight;
+    quality = 1.45;
+  const highlight = axleSelection();
+  scene.add(highlight.group);
   function draw() {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => renderer.render(scene, cam));
@@ -193,23 +195,7 @@ export function studio(host, select) {
         updateStance(car, v);
       last = v;
       lastAsset = asset;
-      if (highlight) {
-        scene.remove(highlight);
-        release(highlight);
-        highlight = null;
-      }
-      if (["front", "rear"].includes(slot)) {
-        const wheel = car.children.find(
-          (m) => m.name === slot && m.position.z > 0,
-        );
-        highlight = new T.Mesh(
-          new T.TorusGeometry(wheel.position.y + 0.02, 0.006, 6, 72),
-          new T.MeshBasicMaterial({ color: 0xff6b18 }),
-        );
-        highlight.position.copy(wheel.position);
-        highlight.position.z += 0.21;
-        scene.add(highlight);
-      }
+      highlight.update(car, v, slot);
       shade.scale.x = v.kind === "Pickup" ? 1.28 : 1;
       if (reset) camera("Studio");
       draw();
