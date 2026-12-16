@@ -38,3 +38,6 @@ Local Chromium with software WebGL used the workshop source and a mock SDK. Desk
 
 ### 2026-12-15 ET — Garage gesture selection (4b05af6)
 Keep OrbitControls in charge of capture. Reject cancelled, multi-pointer and out-and-back drags beyond six CSS pixels. All 14 Node tests passed including four new gesture regressions. Production build passed with stale browser data warnings. Next verify pinch, orbit and fresh taps on iOS Safari and Android Chrome with actual WebGL. Licensed exact meshes remain outstanding.
+
+### 2026-12-15 ET — Camera continuity
+Resize now scales distance about the current target within OrbitControls limits. Quality changes redraw without preset resets. All 16 Node tests passed including two Three.js camera regressions. Vite build passed with stale browser data warnings. Pending device checks include rotating while zoomed near distance limits and switching graphics quality after panning.
