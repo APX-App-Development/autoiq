@@ -1,4 +1,4 @@
-import { prunePreviews, releaseAssets } from "../modspec/cache.js";
+import { acceptDecoded, prunePreviews, releaseAssets } from "../modspec/cache.js";
 import { isPreview, previewId, promote } from "../modspec/preview.js";
 import { bodyStatus } from "../modspec/identity.js";
 import { snapshot, restoreAssets, modelDigest } from "../modspec/snapshot.js";
@@ -43,6 +43,7 @@ export default function Modspec() {
     host = useRef(null),
     engine = useRef(null),
     root = useRef(null),
+    lifetime = useRef(null),
     cache = useRef({});
   const db = base44.entities,
     a = v[side],
@@ -147,9 +148,14 @@ export default function Modspec() {
       M(next);
     }
   }, [v, loaded, busy]);
-  useEffect(() => () => {
-    releaseAssets(Object.values(cache.current));
-    cache.current = {};
+  useEffect(() => {
+    const owner = new AbortController();
+    lifetime.current = owner.signal;
+    return () => {
+      owner.abort();
+      releaseAssets(Object.values(cache.current));
+      cache.current = {};
+    };
   }, []);
   // Undo/redo and saved versions may reference assets not currently visible.
   useEffect(() => {
@@ -221,14 +227,17 @@ export default function Modspec() {
     N(b.name);
   }
   async function fetchAsset(id, fresh, expected) {
+    const signal = lifetime.current;
+    if (signal.aborted) throw signal.reason;
     if (!fresh && cache.current[id]) return cache.current[id];
     const row = fresh ?? await db.ModAsset.get(id);
     if (!row || (!admin && !row.published)) throw Error("Asset unavailable");
-    const bytes = await readAsset(base44.integrations.Core, row);
+    const bytes = await readAsset(base44.integrations.Core, row, undefined, signal);
     const sha256 = await modelDigest(bytes, expected, cache.current[id]);
     if (cache.current[id]) return cache.current[id];
     const { decode } = await import("../modspec/studio.js");
-    return storeAsset(await decode(bytes, { ...row, sha256 }));
+    if (signal.aborted) throw signal.reason;
+    return storeAsset(acceptDecoded(await decode(bytes, { ...row, sha256 }), signal));
   }
   function attach(item) {
     const product = parts.find((p) => p.id === item.part_id);
@@ -251,6 +260,7 @@ export default function Modspec() {
     });
   }
   async function preview(file) {
+    const signal = lifetime.current;
     if (
       !file ||
       !file.name.toLowerCase().endsWith(".glb") ||
@@ -260,7 +270,9 @@ export default function Modspec() {
     const bytes = await file.arrayBuffer();
     const { decode } = await import("../modspec/studio.js");
     if (assetIds(v).some(isPreview)) throw Error("Save the active draft or replace its slot before previewing another file");
-    const obj = await decode(bytes, { ...meta, id: previewId(), sha256: await modelDigest(bytes) });
+    const sha256 = await modelDigest(bytes);
+    if (signal.aborted) throw signal.reason;
+    const obj = acceptDecoded(await decode(bytes, { ...meta, id: previewId(), sha256 }), signal);
     D(meta);
     obj.draft = { id: obj.id, meta: { ...meta }, file };
     storeAsset(obj);
@@ -877,6 +889,7 @@ export default function Modspec() {
                         run(async () => {
                           const stored = await uploadAsset(base44.integrations.Core, draft.file);
                           const row = await db.ModAsset.create({ ...draft.meta, ...stored, published: false });
+                          if (lifetime.current.aborted) return;
                           const local = draft.id;
                           const replace = build => promote(build, local, row.id);
                           const saved = { ...cache.current[local], id: row.id };

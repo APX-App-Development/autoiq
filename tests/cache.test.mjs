@@ -31,3 +31,14 @@ test("shared textures and bitmaps release exactly once after final use",()=>{
   releaseAssets(Object.values(next));
   assert.deepEqual([geometry,disposed,closed],[1,1,1]);
 });
+test("models decoded after exit are disposed before insertion",async()=>{
+  const {acceptDecoded}=await import("../src/modspec/cache.js");
+  const owner=new AbortController(), item={mesh:new Mesh()};
+  let disposed=0;
+  item.mesh.geometry.addEventListener("dispose",()=>disposed++);
+  assert.equal(acceptDecoded(item,owner.signal),item);
+  assert.equal(disposed,0);
+  owner.abort();
+  assert.throws(()=>acceptDecoded(item,owner.signal),{name:"AbortError"});
+  assert.equal(disposed,1);
+});

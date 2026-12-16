@@ -1,8 +1,9 @@
 import { MAX_GLB_BYTES, validate } from "./model.js";
 
-export async function readAsset(core, row, idleMs = 45000) {
+export async function readAsset(core, row, idleMs = 45000, lifetime) {
+  if (lifetime?.aborted) throw lifetime.reason;
   if (row.file_uri) {
-    return download(core, row, idleMs);
+    return download(core, row, idleMs, lifetime);
   }
   if (!row.payload || row.payload.length > Math.ceil(MAX_GLB_BYTES/3)*4)
     throw Error("Missing or oversized legacy asset");
@@ -19,9 +20,11 @@ export async function uploadAsset(core, file) {
 }
 
 // The signing SDK may not accept cancellation. Stop late replies before fetch.
-async function download(core, row, idleMs) {
+async function download(core, row, idleMs, lifetime) {
   const controller = new AbortController();
   const { signal } = controller;
+  const cancel = () => controller.abort(lifetime.reason);
+  lifetime?.addEventListener("abort", cancel, { once: true });
   let timer;
   const deadline = new Promise((_, reject) => {
     signal.addEventListener("abort", () => reject(signal.reason), { once: true });
@@ -66,6 +69,7 @@ async function download(core, row, idleMs) {
   try {
     return await Promise.race([transfer(), deadline]);
   } finally {
+    lifetime?.removeEventListener("abort", cancel);
     clearTimeout(timer);
   }
 }

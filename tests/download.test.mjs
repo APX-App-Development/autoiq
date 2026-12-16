@@ -29,3 +29,31 @@ test("stalled stream aborts and releases reader", async t => {
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(stream.locked, false);
 });
+test("leaving during signing blocks late and subsequent transfers", async t => {
+  const owner = new AbortController();
+  let finish;
+  const signing = new Promise(resolve => {finish=resolve;});
+  const core = {CreateFileSignedUrl:()=>signing};
+  const fetch = t.mock.method(globalThis,"fetch",async()=>new Response());
+  const read = () => readAsset(core,row,45000,owner.signal);
+  const pending = read();
+  owner.abort();
+  await assert.rejects(pending,{name:"AbortError"});
+  finish({signed_url:"https://example.invalid"});
+  await assert.rejects(read(),{name:"AbortError"});
+  assert.equal(fetch.mock.callCount(),0);
+});
+test("navigation abort reaches an active network request",async t=>{
+  const owner = new AbortController();
+  const core = {CreateFileSignedUrl:async()=>({signed_url:"https://example.invalid"})};
+  let request;
+  t.mock.method(globalThis,"fetch",(_, {signal})=>{
+    request=signal;
+    return new Promise((_,reject)=>signal.addEventListener("abort",()=>reject(signal.reason)));
+  });
+  const pending = readAsset(core,row,45000,owner.signal);
+  await Promise.resolve();
+  owner.abort();
+  await assert.rejects(pending,{name:"AbortError"});
+  assert.equal(request.aborted,true);
+});

@@ -38,3 +38,12 @@ export function prunePreviews(cache, current, past, future) {
   releaseAssets(expired.map(id => cache[id]), Object.values(next));
   return next;
 }
+
+// GLTFLoader cannot interrupt a parse already in progress.
+export function acceptDecoded(item, signal) {
+  if (signal.aborted) {
+    releaseAssets([item]);
+    throw signal.reason;
+  }
+  return item;
+}
