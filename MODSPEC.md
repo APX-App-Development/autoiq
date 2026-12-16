@@ -41,3 +41,7 @@ Keep OrbitControls in charge of capture. Reject cancelled, multi-pointer and out
 
 ### 2026-12-15 ET — Camera continuity
 Resize now scales distance about the current target within OrbitControls limits. Quality changes redraw without preset resets. All 16 Node tests passed including two Three.js camera regressions. Vite build passed with stale browser data warnings. Pending device checks include rotating while zoomed near distance limits and switching graphics quality after panning.
+
+### 2026-12-16 ET — Horizontal wheel anchors
+Body GLBs can include empty nodes modspec_front_a, modspec_front_b, modspec_rear_a, modspec_rear_b at reference wheel centers (30 mm offset, zero spacer). After normalization and yaw, +X is forward and Z spans the axle. Both pairs must align within 1 cm and pass track and wheelbase checks or both use generic placement. Tire radius determines wheel height. These visual anchors do not verify fitment or exact identity.
+18 Node tests passed including synthetic Three.js transforms, axle spacing and fallback. Production build passed with stale browser data warnings. Next validate vertical alignment and imported GLB markers on licensed models when available.
