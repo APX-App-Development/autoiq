@@ -63,3 +63,6 @@ New snapshots pin SHA-256 of GLB bytes. Reopen rereads each unique asset even on
 
 ### 2026-12-16 ET — Body identity comparison
 GLB authors can set extras.modspecVehicle on the active scene with year, make, model and trim. Compare against the selected Garage record only. Conflicts override missing labels. No geometry or fitment certification. All 31 Node tests passed including actual Three.js decoding of a synthetic triangle GLB. Vite build passed with stale browser data warnings. Next verify UI on small screens and assess generation, cab and bed data when available.
+
+### 2026-12-16 ET — Vertical hub alignment
+Set active GLB scene extras.modspecHubHeights to true only for measured four-marker bodies. Solve pitch and vertical translation using tire radii and axle lifts, retaining manual raise as additional clearance. Legacy and inconsistent vertical pairs retain horizontal placement. Visual geometry only. All 33 Node tests passed including synthetic uneven heights, manual raise and invalid pair fallback. Production build passed with stale browser data warnings. Next verify with licensed body GLBs and physical reference dimensions.
