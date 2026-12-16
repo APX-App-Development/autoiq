@@ -1,0 +1,37 @@
+# MODSPEC • AutoIQ development report
+
+Private branch modspec-prototype, based on 6fc837a. No main merge, production deployment, paid activation or changes to MechanicHQ. In branch preview, choose MODSPEC from navigation or open a vehicle and choose Open 3D workshop. Choose Assets for the alternate chassis. Select a wheel or use Both / Front / Rear, edit paint and stance, then use Builds to name and save a snapshot. Saving always creates a new version. Compare temporarily displays the original generic chassis. Editing exits comparison. PNG exports the viewport. Parts exports JSON, which can contain notes and garage identifiers. Review before sharing.
+
+## Audit and design
+
+AutoIQ uses React 18, Vite, the Base44 SDK, React Query, Tailwind and a page registry. Before development the six entity schemas covered Vehicle, Part, AffiliateClick, ChatMessage, DiagnosticCode and MaintenanceLog. No GLB inventory or custom backend functions were found in the original source tree. The original Garage requested all accessible vehicles and the Vehicle file had no explicit row rules. The two scanned records both carried creator IDs. The branch scopes vehicle access to the creating account. Confirm that shared or imported records should follow this policy before merging. No records were migrated. The existing VIN input uses AI inference. Treat it as unverified. The existing three Part records had no purchase URLs. No mechanical compatibility or shopping claims are made.
+
+## Files and boundaries
+
+- src/pages.config.js, src/Layout.jsx and src/pages/VehicleDetail.jsx register the lazy route and entry links. Existing screens remain available.
+- src/pages/Modspec.jsx and src/modspec/style.css contain the responsive workshop, account-aware data access, history, build snapshots, notes, catalog association, budget, manual costs and per-part purchase/installation labels. No writeback to real vehicles. Users can duplicate or rename by saving another snapshot.
+- src/modspec/model.js holds versioned state, input bounds and dimensional calculations. Rolling diameter in mm equals rim inches × 25.4 plus twice section width × aspect percent / 100. Outer rim change uses nominal width / 2 minus offset plus spacer. Speed at indicated 60 mph scales by new / original diameter. No loaded radius, lip thickness, sensor calibration, tire stretch or suspension engineering is modeled.
+- src/modspec/vehicle.js generates independent generic coupe and pickup bodies with four mount groups and three distinct development wheels. Coordinates are meters, +X forward, +Y up, +Z toward the visible side. Front and rear settings are independent. Height moves the sprung body, offset and spacer move wheels laterally. Camber rotates wheels about their centers. Extreme changes can clip. Axle dimensions and arches are illustrative.
+- src/modspec/studio.js uses the existing Three.js dependency directly. On-demand WebGL rendering, RoomEnvironment reflections, shadows, orbit, zoom, pan, presets, raycast selection, resolution controls, screenshot and disposal. The studio uses procedural lighting. There is no external HDRI dependency.
+- base44/entities/Vehicle.jsonc and ModBuild.jsonc enforce creator scope. ModBuild stores a structured versioned JSON snapshot as configuration. ModAsset.jsonc permits admin creation, updates and deletion and signed-in user reads of listed assets. Admin listing only affects the branch catalog. Treat the listing action as a distribution decision.
+- package.json and package-lock.json add matching Three development declarations. tests/modspec.test.mjs runs with node --test tests/modspec.test.mjs.
+
+## Admin import contract
+
+Assets accepts an uncompressed self-contained static GLB 2.0 up to 500 KB. No textures, external resources, animations, skins or extensions. A wheel faces +Z and scales by its XY span to the configured rim diameter. Body shells face +X, exclude wheels, and scale to the current chassis length. Configure vertical position in meters and yaw in degrees before selecting the file. Name, rights notes and version are required to store a draft. Preview it, verify rights, inspect geometry and manually approve listing. Only one external body or wheel design is supported at once. Imported meshes retain source finishes. New drafts store base64 data in restricted records for this small prototype. Check actual Base44 record limits before larger imports. This is not the production library or an arbitrary-file ingestion service.
+
+## Verification
+
+The final branch passed npm run build and seven Node tests. Tests cover creator and admin rule shapes, rim and speed math, spoke geometry, independent axle transforms on both chassis, material color, saved reconstruction, malformed inputs, GLB mounting and external reference rejection. Baseline lint has 19 unused imports. Baseline type checking has 254 errors, including shared UI typings and AI results. The branch retained those counts and the sorted TypeScript diagnostics matched after excluding locations.
+
+Local Chromium with software WebGL used the workshop source and a mock SDK. Desktop and 390 × 844 touch emulation exercised tap selection, orbit, zoom, rear wheel selection, paint, undo/redo, stock toggle, save and reload, pickup, camber, PNG download, hidden upload UI for non-admins, bad upload rejection and a generated torus GLB draft round trip. The test fixture is not a catalog item. These tests do not establish Base44 enforcement. No real customer or staff data was written.
+
+## Release gates and next work
+
+1. Exercise isolated test accounts in Base44. Confirm owner isolation for Vehicle and ModBuild, denied cross-user updates, admin-only uploads, draft invisibility, listing and unlisting, and storage limits. Recheck earlier Garage and VehicleDetail flows and service history. Review other legacy entity permissions separately.
+2. Test physical iOS/Android devices, long sessions, GPU pressure, selection after camera rotation, multi-touch, context restoration and high-detail models. Undo after switching external assets may require reopening the saved snapshot. The current gallery loads only the first 50 assets and 100 builds and parts.
+3. Obtain licensed, separate meshes for the 2011 Camaro 2SS and 2020 Silverado 2500HD, including generation, trim and cab/bed metadata. Require commercial display, modification and redistribution rights, including textures and branding. Verify body dimensions and hub centers before exact previews. No exact models are included.
+4. Add server-side file inspection, storage quotas, protected object storage, deployment review, per-mesh anchors, model revisions, material mapping, compressed textures and LOD. Avoid trusting client validation alone. The current admin controls are for trusted administrators.
+5. Add authoritative VIN and fitment sources, licensed part feeds, provenance, price freshness and retailer URL verification before enabling checkout links. Manual status and budget entries are personal planning records. Never infer bolt pattern, load rating, brake clearance or safe fitment from appearance.
+6. Candidate multi-view research only: https://docs.meshy.ai/en/api/v2/multi-image-to-3d and https://docs.tripo3d.ai/model-generation/multiview-to-model-p1-20260311.html . No requests sent. Require explicit provider selection, rights review, consent, geometry checks and scale calibration before connecting. Photo reconstruction, exact twins, external sharing, automatic installation sync and MechanicHQ authorization are future work.
+
