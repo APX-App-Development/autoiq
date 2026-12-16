@@ -159,13 +159,9 @@ export function vehicle(v, assets = {}) {
     hubs = hubLayout(m, L, W);
     body.add(m);
   }
-  const heights = [];
   for (const key of ["front", "rear"]) {
-    const sign = key === "front" ? 1 : -1;
-    const a = v[key],
-      r = radius(a) / 1000;
-    heights.push(r - R + a.lift / 1000);
-    for (const side of [-1, 1]) {
+    const a = v[key];
+    for (let i = 0; i < 2; i++) {
       const part = wheel(
         a,
         lookup(a.asset)?.slot === "wheel"
@@ -173,23 +169,11 @@ export function vehicle(v, assets = {}) {
           : null,
       );
       part.name = key;
-      part.position.set(
-        hubs?.[key].x ?? B * sign,
-        r,
-        side * ((hubs?.[key].track ?? W - 0.15) + 0.001 * (30 - a.offset + a.spacer)),
-      );
-      part.rotation.order = "XYZ";
-      part.rotation.x = (side * a.camber * Math.PI) / 180;
-      part.rotation.y = side < 0 ? Math.PI : 0;
       root.add(part);
     }
   }
-  const frontX = hubs?.front.x ?? B;
-  const rearX = hubs?.rear.x ?? -B;
-  const slope = (heights[0] - heights[1]) / (frontX - rearX);
-  body.position.y = heights[1] - rearX * slope;
-  body.rotation.z = Math.atan(slope);
-  if (hubs) alignHubs(root, body, hubs, heights, R, customBody.raise ?? 0);
+  placements.set(root, { body, hubs, B, W, R, raise: customBody?.raise });
+  updateStance(root, v);
   if (customBody?.slot === "body") return root;
   const base = truck ? 0.34 : 0.17;
   const outline = new T.Shape();
@@ -402,3 +386,44 @@ export function release(obj) {
   items.forEach((m) => m.dispose());
 }
 
+
+const placements = new WeakMap();
+const stanceKeys = new Set(["lift", "camber", "spacer", "offset"]);
+
+export function sameWheelMesh(before, after) {
+  if (before === after) return true;
+  if (!before || !after) return false;
+  return [...Object.keys(before), ...Object.keys(after)].every(
+    key => stanceKeys.has(key) || before[key] === after[key]
+  );
+}
+
+export function updateStance(root, v) {
+  const { body, hubs, B, W, R, raise } = placements.get(root);
+  // Assembly order is body, front pair, rear pair.
+  let index = 1;
+  const heights = [];
+  for (const key of ["front", "rear"]) {
+    const sign = key === "front" ? 1 : -1;
+    const a = v[key],
+      r = radius(a) / 1000;
+    heights.push(r - R + a.lift / 1000);
+    for (const side of [-1, 1]) {
+      const part = root.children[index++];
+      part.position.set(
+        hubs?.[key].x ?? B * sign,
+        r,
+        side * ((hubs?.[key].track ?? W - 0.15) + 0.001 * (30 - a.offset + a.spacer)),
+      );
+      part.rotation.order = "XYZ";
+      part.rotation.x = (side * a.camber * Math.PI) / 180;
+      part.rotation.y = side < 0 ? Math.PI : 0;
+    }
+  }
+  const frontX = hubs?.front.x ?? B;
+  const rearX = hubs?.rear.x ?? -B;
+  const slope = (heights[0] - heights[1]) / (frontX - rearX);
+  body.position.y = heights[1] - rearX * slope;
+  body.rotation.z = Math.atan(slope);
+  if (hubs) alignHubs(root, body, hubs, heights, R, raise ?? 0);
+}

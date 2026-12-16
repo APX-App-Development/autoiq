@@ -5,7 +5,7 @@ import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { vehicle, release } from "./vehicle.js";
+import { vehicle, release, sameWheelMesh, updateStance } from "./vehicle.js";
 import { validate } from "./model.js";
 export async function decode(bytes, meta) {
   validate(bytes);
@@ -171,8 +171,8 @@ export function studio(host, select) {
       const rebuild =
         reset ||
         lastAsset !== asset ||
-        last?.front !== v.front ||
-        last?.rear !== v.rear ||
+        !sameWheelMesh(last?.front, v.front) ||
+        !sameWheelMesh(last?.rear, v.rear) ||
         last?.bodyAsset !== v.bodyAsset;
       if (rebuild) {
         if (car) {
@@ -189,6 +189,8 @@ export function studio(host, select) {
         paint.color.set(v.paint);
         paint.roughness = v.roughness;
       }
+      if (!rebuild && (last.front !== v.front || last.rear !== v.rear))
+        updateStance(car, v);
       last = v;
       lastAsset = asset;
       if (highlight) {
