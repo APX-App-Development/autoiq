@@ -7,7 +7,8 @@ import { validate } from "./model.js";
 export async function decode(bytes, meta) {
   validate(bytes);
   const loader = new GLTFLoader(
-    new T.LoadingManager().setURLModifier(() => {
+    new T.LoadingManager().setURLModifier((url) => {
+      if (url.startsWith("blob:")) return url;
       throw Error("External resources disabled");
     }),
   );

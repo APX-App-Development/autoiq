@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
-import { stock, fields, restore, radius, mph, poke, assetIds, attachAsset } from "../modspec/model.js";
+import { stock, fields, restore, radius, mph, poke, assetIds, attachAsset, MAX_GLB_BYTES } from "../modspec/model.js";
 import "../modspec/style.css";
+import { readAsset, uploadAsset } from "../modspec/storage.js";
 
 export default function Modspec() {
   const [search, searchParts] = useState("");
@@ -208,8 +209,8 @@ export default function Modspec() {
     const row = await db.ModAsset.get(id);
     if (!row || (!admin && !row.published)) throw Error("Asset unavailable");
     const { decode } = await import("../modspec/studio.js");
-    const bytes = Uint8Array.from(atob(row.payload), (c) => c.charCodeAt(0));
-    return storeAsset(await decode(bytes.buffer, row));
+    const bytes = await readAsset(base44.integrations.Core, row);
+    return storeAsset(await decode(bytes, row));
   }
   function attach(item) {
     const product = parts.find((p) => p.id === item.part_id);
@@ -235,16 +236,14 @@ export default function Modspec() {
     if (
       !file ||
       !file.name.toLowerCase().endsWith(".glb") ||
-      file.size > 500000
+      file.size > MAX_GLB_BYTES
     )
-      throw Error("Choose a GLB up to 500 KB");
+      throw Error("Choose a GLB up to 20 MiB");
     const bytes = await file.arrayBuffer();
     const { decode } = await import("../modspec/studio.js");
     if (assetIds(v).includes("preview")) throw Error("Save the active draft or replace its slot before previewing another file");
     const obj = await decode(bytes, { ...meta, id: "preview" });
-    let raw = "";
-    for (const b of new Uint8Array(bytes)) raw += String.fromCharCode(b);
-    G({ ...meta, payload: btoa(raw) });
+    G({ meta: { ...meta }, file });
     storeAsset(obj);
     attach(obj);
   }
@@ -772,7 +771,7 @@ export default function Modspec() {
                   <>
                     <h3>Admin / GLB studio</h3>
                     <p>
-                      Self-contained static GLB ≤ 500 KB. Body faces +X, Y up.
+                      Self-contained static GLB ≤ 20 MiB, embedded PNG/JPEG textures up to 4096px. Body faces +X, Y up.
                       Wheel face +Z. Configure before selecting file. Confirm
                       rights before listing.
                     </p>
@@ -843,13 +842,14 @@ export default function Modspec() {
                       disabled={
                         !draft ||
                         busy ||
-                        !draft.license.trim() ||
-                        !draft.name.trim() ||
-                        !draft.revision.trim()
+                        !draft.meta.license.trim() ||
+                        !draft.meta.name.trim() ||
+                        !draft.meta.revision.trim()
                       }
                       onClick={() =>
                         run(async () => {
-                          const row = await db.ModAsset.create(draft);
+                          const stored = await uploadAsset(base44.integrations.Core, draft.file);
+                          const row = await db.ModAsset.create({ ...draft.meta, ...stored, published: false });
                           G(null);
                           await assetList();
                           const previewAsset = cache.current.preview;

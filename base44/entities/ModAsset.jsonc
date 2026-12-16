@@ -28,6 +28,12 @@
     },
     "part_id": {
       "type": "string"
+    },
+    "file_uri": {
+      "type": "string"
+    },
+    "byte_size": {
+      "type": "number"
     }
   },
   "required": [
@@ -37,8 +43,7 @@
     "revision",
     "yaw",
     "raise",
-    "published",
-    "payload"
+    "published"
   ],
   "rls": {
     "create": {
