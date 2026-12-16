@@ -131,3 +131,28 @@ test("binary GLB loads as an independently mounted wheel; external buffer reject
   assert.throws(() => validate(file()));
 });
 
+
+test("independent body and axle assets survive attachment and serialization", async () => {
+  const { assetIds, attachAsset } = await import("../src/modspec/model.js");
+  const T = await import("three");
+  let v = stock();
+  v = { ...v, ...attachAsset(v, { id: "body1", slot: "body" }, "front", true) };
+  v = { ...v, ...attachAsset(v, { id: "front1", slot: "wheel" }, "front", false) };
+  v = { ...v, ...attachAsset(v, { id: "rear1", slot: "wheel" }, "rear", false) };
+  assert.deepEqual(assetIds(restore(JSON.stringify(v))), ["body1", "front1", "rear1"]);
+  const make = (id, slot, color) => {
+    const mesh = new T.Group();
+    mesh.add(new T.Mesh(new T.BoxGeometry(1,1,1), new T.MeshStandardMaterial({color})));
+    mesh.userData.span = 1;
+    return { id, slot, mesh, raise: 0, yaw: 0 };
+  };
+  const assets = { body1: make("body1","body",0x111111), front1: make("front1","wheel",0xff0000), rear1: make("rear1","wheel",0x00ff00) };
+  const car = vehicle(v, assets);
+  const imported = slot => car.children.find(x => x.name === slot).children.at(-1).children[0];
+  assert.equal(imported("front").material.color.getHex(), 0xff0000);
+  assert.equal(imported("rear").material.color.getHex(), 0x00ff00);
+  assert.equal(car.children[0].children[0].children[0].material.color.getHex(), 0x111111);
+  assert.notEqual(imported("front").geometry, assets.front1.mesh.children[0].geometry);
+  release(car);
+  for (const asset of Object.values(assets)) release(asset.mesh);
+});
