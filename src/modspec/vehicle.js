@@ -1,3 +1,4 @@
+import { applyFinish } from "./finish.js";
 import { hubLayout } from "./hubs.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -150,6 +151,7 @@ export function vehicle(v, assets = {}) {
   let hubs;
   if (customBody?.slot === "body") {
     let m = cloneAsset(customBody.mesh);
+    applyFinish(m, v);
     m.scale.setScalar((2 * L) / customBody.mesh.userData.span);
     m.position.y = customBody.raise;
     m.rotation.y = (customBody.yaw * Math.PI) / 180;

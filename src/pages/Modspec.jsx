@@ -1,3 +1,4 @@
+import { canPaint } from "../modspec/finish.js";
 import React, { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { stock, fields, restore, radius, mph, poke, assetIds, attachAsset, MAX_GLB_BYTES } from "../modspec/model.js";
@@ -484,8 +485,8 @@ export default function Modspec() {
             {tab === "Paint" && (
               <>
                 <h3>Body finish</h3>
-                {v.bodyAsset ? (
-                  <p>Imported body retains its own materials.</p>
+                {v.bodyAsset && !canPaint(loaded?.[v.bodyAsset]?.mesh) ? (
+                  <p>Paint controls require a body material named modspec_paint. Other materials keep their original finish.</p>
                 ) : (
                   <>
                     <div className="ms-row">

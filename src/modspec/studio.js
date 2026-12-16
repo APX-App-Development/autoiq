@@ -1,3 +1,4 @@
+import { applyFinish } from "./finish.js";
 import { aspectScale, reframe } from "./framing.mjs";
 import { tapTracker } from "./tap.mjs";
 import * as T from "three";
@@ -172,7 +173,10 @@ export function studio(host, select) {
         }
         car = vehicle(v, asset);
         scene.add(car);
-      } else if (!v.bodyAsset) {
+      } else if (v.bodyAsset) {
+        if (last.paint !== v.paint || last.roughness !== v.roughness)
+          applyFinish(car.children[0].children[0], v);
+      } else {
         const paint = car.getObjectByName("paint").children[0].material;
         paint.color.set(v.paint);
         paint.roughness = v.roughness;
