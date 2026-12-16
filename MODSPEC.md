@@ -72,3 +72,6 @@ Measure body vertices at configured yaw and convert the center back to local spa
 
 ### 2026-12-16 ET — Reuse geometry for stance changes
 Lift, camber, spacer and offset edits update transforms on the existing assembly. Other axle changes still rebuild. All 42 Node tests passed, including 100 updates per generic chassis with stable geometry IDs and final transforms matching fresh assemblies. Production build passed with stale browser data warnings. Next profile browser frame times, selection highlight allocations and imported bodies on mobile.
+
+### 2026-12-16 ET — Two-sided axle selection
+Both outward wheel faces now share reusable selection geometry outside the vehicle raycast tree. Markers track tire and rim width, radius, camber and stance. All 43 Node tests passed including 100 alternating axle updates and shared resource disposal. Production build passed with stale browser data warnings. Pending visual orbit checks on mobile browsers with imported wheels.
