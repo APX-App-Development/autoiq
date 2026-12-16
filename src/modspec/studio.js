@@ -1,3 +1,4 @@
+import { tapTracker } from "./tap.mjs";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -91,7 +92,6 @@ export function studio(host, select) {
   let car,
     last,
     lastAsset,
-    down,
     frame,
     view = "Studio",
     quality = 1.45,
@@ -132,16 +132,12 @@ export function studio(host, select) {
   const observer = new ResizeObserver(resize);
   observer.observe(host);
   controls.addEventListener("change", draw);
-  el.onpointerdown = (e) => {
-    down = [e.clientX, e.clientY];
-  };
+  const taps = tapTracker();
+  el.onpointerdown = taps.down;
+  el.onpointermove = taps.move;
+  el.onpointercancel = taps.cancel;
   el.onpointerup = (e) => {
-    if (
-      !down ||
-      Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 ||
-      !car
-    )
-      return;
+    if (!taps.up(e) || !car) return;
     const b = el.getBoundingClientRect(),
       ray = new T.Raycaster();
     ray.setFromCamera(
