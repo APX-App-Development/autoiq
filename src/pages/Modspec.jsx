@@ -1,3 +1,4 @@
+import { prunePreviews, releaseAssets } from "../modspec/cache.js";
 import { isPreview, previewId, promote } from "../modspec/preview.js";
 import { bodyStatus } from "../modspec/identity.js";
 import { snapshot, restoreAssets, modelDigest } from "../modspec/snapshot.js";
@@ -138,13 +139,16 @@ export default function Modspec() {
       !compare && tab === "Wheels" && !both ? side : null,
     );
   }, [v, compare, loaded, side, both, tab, ready]);
-  useEffect(() => () => {
-    for (const item of Object.values(cache.current)) {
-      item.mesh.traverse(m => {
-        m.geometry?.dispose();
-        for (const material of [].concat(m.material || [])) material.dispose();
-      });
+  useEffect(() => {
+    if (busy || loaded !== cache.current) return;
+    const next = prunePreviews(loaded, v, past.current, future.current);
+    if (next !== loaded) {
+      cache.current = next;
+      M(next);
     }
+  }, [v, loaded, busy]);
+  useEffect(() => () => {
+    releaseAssets(Object.values(cache.current));
     cache.current = {};
   }, []);
   // Undo/redo and saved versions may reference assets not currently visible.
