@@ -87,3 +87,6 @@ Each local GLB gets a unique ID and keeps its file and metadata with the preview
 
 ### 2026-12-16 ET — Discard unreachable local previews
 After a committed update and outside busy operations, drop local files absent from current, undo and redo builds. Retain stored assets. Dispose geometry, materials, textures and closable bitmaps only when unshared. All 53 Node tests passed including history retention and disposal counts. Production build passed with stale browser data warnings. Next profile browser memory over long preview sessions and check late downloads during navigation.
+
+### 2026-12-16 ET — Cancel model reads on exit
+Garage teardown cancels current private downloads, blocks late signed URLs and releases models decoded after exit. In-flight SDK signing and parsing may still finish. Private uploads remain independent. All 56 Node tests passed including simulated navigation during signing, active fetch cancellation and late geometry disposal. Production build passed with stale browser data warnings. Pending live navigation and memory profiling on mobile networks.
