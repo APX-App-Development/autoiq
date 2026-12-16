@@ -1,7 +1,8 @@
+import { isPreview } from "./preview.js";
 import { assetIds } from "./model.js";
 
 export function checkAsset(build, id, row, pins) {
-  if (!row || row.id !== id || id === "preview" ||
+  if (!row || row.id !== id || isPreview(id) ||
       (build.bodyAsset === id && row.slot !== "body") ||
       ([build.front.asset, build.rear.asset].includes(id) && row.slot !== "wheel"))
     throw Error("Missing or incompatible build asset");

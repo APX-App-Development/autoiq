@@ -1,3 +1,4 @@
+import { isPreview, previewId, promote } from "../modspec/preview.js";
 import { bodyStatus } from "../modspec/identity.js";
 import { snapshot, restoreAssets, modelDigest } from "../modspec/snapshot.js";
 import { canPaint, canTintRim } from "../modspec/finish.js";
@@ -151,7 +152,7 @@ export default function Modspec() {
   useEffect(() => {
     if (!user) return;
     let active = true;
-    Promise.all(assetIds(v).filter(id => id !== "preview" && !cache.current[id])
+    Promise.all(assetIds(v).filter(id => !isPreview(id) && !cache.current[id])
       .map(id => fetchAsset(id))).catch(e => {
         if (active) H(e.message || "Unable to load build assets");
       });
@@ -252,9 +253,9 @@ export default function Modspec() {
       throw Error("Choose a GLB up to 20 MiB");
     const bytes = await file.arrayBuffer();
     const { decode } = await import("../modspec/studio.js");
-    if (assetIds(v).includes("preview")) throw Error("Save the active draft or replace its slot before previewing another file");
-    const obj = await decode(bytes, { ...meta, id: "preview", sha256: await modelDigest(bytes) });
-    G({ meta: { ...meta }, file });
+    if (assetIds(v).some(isPreview)) throw Error("Save the active draft or replace its slot before previewing another file");
+    const obj = await decode(bytes, { ...meta, id: previewId(), sha256: await modelDigest(bytes) });
+    G({ id: obj.id, meta: { ...meta }, file });
     storeAsset(obj);
     attach(obj);
   }
@@ -272,7 +273,7 @@ export default function Modspec() {
   const selectedIds = assetIds(v);
   const custom = selectedIds.length > 0;
   const missing = selectedIds.some(id => !loaded[id]);
-  const unsavable = missing || selectedIds.includes("preview");
+  const unsavable = missing || selectedIds.some(isPreview);
   const sections = ["Wheels", "Stance", "Paint", "Parts", "Builds", "Assets"];
   function range(label, key, value, min, max, step, unit, fn) {
     return (
@@ -849,6 +850,7 @@ export default function Modspec() {
                     ))}
                     <input
                       type="file"
+                      disabled={busy || selectedIds.some(isPreview)}
                       accept=".glb"
                       onChange={(e) => {
                         G(null);
@@ -859,7 +861,7 @@ export default function Modspec() {
                     />
                     <button
                       disabled={
-                        !draft ||
+                        !draft || !selectedIds.includes(draft.id) ||
                         busy ||
                         !draft.meta.license.trim() ||
                         !draft.meta.name.trim() ||
@@ -869,15 +871,14 @@ export default function Modspec() {
                         run(async () => {
                           const stored = await uploadAsset(base44.integrations.Core, draft.file);
                           const row = await db.ModAsset.create({ ...draft.meta, ...stored, published: false });
+                          const local = draft.id;
+                          const replace = build => promote(build, local, row.id);
+                          storeAsset({ ...cache.current[local], id: row.id });
+                          past.current = past.current.map(replace);
+                          future.current = future.current.map(replace);
+                          V(replace);
                           G(null);
                           await assetList();
-                          const previewAsset = cache.current.preview;
-                          storeAsset({ ...previewAsset, id: row.id });
-                          change({
-                            bodyAsset: v.bodyAsset === "preview" ? row.id : v.bodyAsset,
-                            front: { ...v.front, asset: v.front.asset === "preview" ? row.id : v.front.asset },
-                            rear: { ...v.rear, asset: v.rear.asset === "preview" ? row.id : v.rear.asset }
-                          });
                           E("Draft stored");
                         })
                       }
