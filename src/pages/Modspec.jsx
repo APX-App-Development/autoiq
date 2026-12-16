@@ -1,4 +1,4 @@
-import { snapshot, restoreAssets } from "../modspec/snapshot.js";
+import { snapshot, restoreAssets, modelDigest } from "../modspec/snapshot.js";
 import { canPaint, canTintRim } from "../modspec/finish.js";
 import React, { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
@@ -206,14 +206,15 @@ export default function Modspec() {
     change(next);
     N(b.name);
   }
-  async function fetchAsset(id, fresh) {
+  async function fetchAsset(id, fresh, expected) {
     if (!fresh && cache.current[id]) return cache.current[id];
     const row = fresh ?? await db.ModAsset.get(id);
     if (!row || (!admin && !row.published)) throw Error("Asset unavailable");
+    const bytes = await readAsset(base44.integrations.Core, row);
+    const sha256 = await modelDigest(bytes, expected, cache.current[id]);
     if (cache.current[id]) return cache.current[id];
     const { decode } = await import("../modspec/studio.js");
-    const bytes = await readAsset(base44.integrations.Core, row);
-    return storeAsset(await decode(bytes, row));
+    return storeAsset(await decode(bytes, { ...row, sha256 }));
   }
   function attach(item) {
     const product = parts.find((p) => p.id === item.part_id);
@@ -245,7 +246,7 @@ export default function Modspec() {
     const bytes = await file.arrayBuffer();
     const { decode } = await import("../modspec/studio.js");
     if (assetIds(v).includes("preview")) throw Error("Save the active draft or replace its slot before previewing another file");
-    const obj = await decode(bytes, { ...meta, id: "preview" });
+    const obj = await decode(bytes, { ...meta, id: "preview", sha256: await modelDigest(bytes) });
     G({ meta: { ...meta }, file });
     storeAsset(obj);
     attach(obj);
