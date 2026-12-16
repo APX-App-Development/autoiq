@@ -96,3 +96,6 @@ Load 50 entries at a time with one lookahead record. Asset lists request metadat
 
 ### 2026-12-16 ET — Private garage hands-on readiness verified
 Chrome private branch /Modspec rendered generic coupe, Eco orbit from front to rear, orange to blue #095ab5. Created one unlinked MODSPEC QA • Blue coupe • Dec 16 snapshot in preview using production data. Refreshed to orange Project 01, reopened snapshot and confirmed name and blue. No existing records edited. User readiness notice issued once. Subsequent save confirmation improvement separates failed refresh from failed creation. 60 Node tests and Vite build passed with stale browser data warnings. Pending browser retest of refresh failure, mobile performance, licensed models and fitment.
+
+### 2026-12-16 ET — Snapshot validation
+Reject malformed parts, nonnumeric costs, local preview references and invalid settings before model loading or state replacement. Restore missing optional fields from chassis defaults to avoid carrying over the previous build. No stored data rewritten. All 63 Node tests and production build passed with stale browser data warnings. Pending authenticated browser regression for older snapshots.
