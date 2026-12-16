@@ -1,4 +1,4 @@
-import { canPaint } from "../modspec/finish.js";
+import { canPaint, canTintRim } from "../modspec/finish.js";
 import React, { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { stock, fields, restore, radius, mph, poke, assetIds, attachAsset, MAX_GLB_BYTES } from "../modspec/model.js";
@@ -443,7 +443,7 @@ export default function Modspec() {
                         </button>
                       ))}
                     </div>
-                    {!a.asset && (
+                    {!a.asset || canTintRim(loaded?.[a.asset]?.mesh) ? (
                       <label>
                         Wheel finish
                         <input
@@ -453,6 +453,8 @@ export default function Modspec() {
                           onChange={(e) => adjust({ finish: e.target.value })}
                         />
                       </label>
+                    ) : (
+                      <p>This wheel keeps its original finish. Custom color requires a modspec_rim material.</p>
                     )}
                     <label>
                       Brake caliper

@@ -1,4 +1,4 @@
-import { applyFinish } from "./finish.js";
+import { applyFinish, tintRim } from "./finish.js";
 import { hubLayout } from "./hubs.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -81,6 +81,7 @@ export function wheel(a, custom) {
   box(g, mat(a.brake), -0.126, 0, w / 2 - 0.044, 0.054, 0.146, 0.043);
   if (custom) {
     let c = cloneAsset(custom);
+    tintRim(c, a.finish);
     c.scale.setScalar((h * 2) / custom.userData.span);
     c.position.z = w / 2;
     g.add(c);
