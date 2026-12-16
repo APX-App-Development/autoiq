@@ -36,8 +36,7 @@ export default function Modspec() {
       raise: 0,
       yaw: 0,
       published: false,
-    }),
-    [draft, G] = useState(null);
+    });
   const past = useRef([]),
     future = useRef([]),
     host = useRef(null),
@@ -173,7 +172,10 @@ export default function Modspec() {
   function step(from, to) {
     if (from.current.length) {
       to.current.push(v);
-      V(from.current.pop());
+      const next = from.current.pop();
+      const restored = cache.current[assetIds(next).find(isPreview)]?.draft;
+      if (restored) D(restored.meta);
+      V(next);
       K(false);
     }
   }
@@ -255,7 +257,8 @@ export default function Modspec() {
     const { decode } = await import("../modspec/studio.js");
     if (assetIds(v).some(isPreview)) throw Error("Save the active draft or replace its slot before previewing another file");
     const obj = await decode(bytes, { ...meta, id: previewId(), sha256: await modelDigest(bytes) });
-    G({ id: obj.id, meta: { ...meta }, file });
+    D(meta);
+    obj.draft = { id: obj.id, meta: { ...meta }, file };
     storeAsset(obj);
     attach(obj);
   }
@@ -271,6 +274,7 @@ export default function Modspec() {
     });
   }
   const selectedIds = assetIds(v);
+  const draft = loaded[selectedIds.find(isPreview)]?.draft;
   const custom = selectedIds.length > 0;
   const missing = selectedIds.some(id => !loaded[id]);
   const unsavable = missing || selectedIds.some(isPreview);
@@ -748,7 +752,6 @@ export default function Modspec() {
                       key={k}
                       onClick={() => {
                         change({ ...stock(k), bodyAsset: null, vehicle: v.vehicle, identity: v.identity });
-                        G(null);
                       }}
                     >
                       {k}
@@ -795,11 +798,12 @@ export default function Modspec() {
                       Wheel face +Z. Configure before selecting file. Confirm
                       rights before listing.
                     </p>
+                    {draft && <p>Undo the preview to change file settings or choose another file.</p>}
+                    <fieldset disabled={Boolean(draft) || busy}>
                     <select
                       value={meta.slot}
                       onChange={(e) => {
                         D({ ...meta, part_id: "", slot: e.target.value });
-                        G(null);
                       }}
                     >
                       <option value="wheel">Wheel</option>
@@ -811,7 +815,6 @@ export default function Modspec() {
                         value={meta.part_id}
                         onChange={(e) => {
                           D({ ...meta, part_id: e.target.value });
-                          G(null);
                         }}
                       >
                         <option value="">No part association</option>
@@ -843,7 +846,6 @@ export default function Modspec() {
                                   ? +e.target.value
                                   : e.target.value,
                             });
-                            G(null);
                           }}
                         />
                       </label>
@@ -853,12 +855,12 @@ export default function Modspec() {
                       disabled={busy || selectedIds.some(isPreview)}
                       accept=".glb"
                       onChange={(e) => {
-                        G(null);
                         const f = e.target.files[0];
                         e.target.value = "";
                         run(() => preview(f));
                       }}
                     />
+                    </fieldset>
                     <button
                       disabled={
                         !draft || !selectedIds.includes(draft.id) ||
@@ -873,11 +875,15 @@ export default function Modspec() {
                           const row = await db.ModAsset.create({ ...draft.meta, ...stored, published: false });
                           const local = draft.id;
                           const replace = build => promote(build, local, row.id);
-                          storeAsset({ ...cache.current[local], id: row.id });
+                          const saved = { ...cache.current[local], id: row.id };
+                          delete saved.draft;
+                          const remaining = { ...cache.current };
+                          delete remaining[local];
+                          cache.current = remaining;
+                          storeAsset(saved);
                           past.current = past.current.map(replace);
                           future.current = future.current.map(replace);
                           V(replace);
-                          G(null);
                           await assetList();
                           E("Draft stored");
                         })
