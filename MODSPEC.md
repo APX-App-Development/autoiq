@@ -45,3 +45,6 @@ Resize now scales distance about the current target within OrbitControls limits.
 ### 2026-12-16 ET — Horizontal wheel anchors
 Body GLBs can include empty nodes modspec_front_a, modspec_front_b, modspec_rear_a, modspec_rear_b at reference wheel centers (30 mm offset, zero spacer). After normalization and yaw, +X is forward and Z spans the axle. Both pairs must align within 1 cm and pass track and wheelbase checks or both use generic placement. Tire radius determines wheel height. These visual anchors do not verify fitment or exact identity.
 18 Node tests passed including synthetic Three.js transforms, axle spacing and fallback. Production build passed with stale browser data warnings. Next validate vertical alignment and imported GLB markers on licensed models when available.
+
+### 2026-12-16 ET — Imported panel finishes
+Name paintable standard or physical body materials modspec_paint to opt into build color and roughness on load and live edits. Texture maps remain active and can tint the result. Untagged materials retain authored values. 20 Node tests passed including cloned multi-material isolation and eligibility. Vite production build passed with stale browser data warnings. Pending visual checks with textured GLBs and browser save/reopen.
