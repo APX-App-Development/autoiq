@@ -1,3 +1,4 @@
+import { hubLayout } from "./hubs.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { radius, stock } from "./model.js";
@@ -146,6 +147,15 @@ export function vehicle(v, assets = {}) {
     black = mat(0x101217, 0.36),
     lamp = new T.MeshBasicMaterial({ color: 0xe6f5ff }),
     red = new T.MeshBasicMaterial({ color: 0xff2420 });
+  let hubs;
+  if (customBody?.slot === "body") {
+    let m = cloneAsset(customBody.mesh);
+    m.scale.setScalar((2 * L) / customBody.mesh.userData.span);
+    m.position.y = customBody.raise;
+    m.rotation.y = (customBody.yaw * Math.PI) / 180;
+    hubs = hubLayout(m, L, W);
+    body.add(m);
+  }
   const heights = [];
   for (const key of ["front", "rear"]) {
     const sign = key === "front" ? 1 : -1;
@@ -161,9 +171,9 @@ export function vehicle(v, assets = {}) {
       );
       part.name = key;
       part.position.set(
-        B * sign,
+        hubs?.[key].x ?? B * sign,
         r,
-        side * (W - 0.15 + 0.001 * (30 - a.offset + a.spacer)),
+        side * ((hubs?.[key].track ?? W - 0.15) + 0.001 * (30 - a.offset + a.spacer)),
       );
       part.rotation.order = "XYZ";
       part.rotation.x = (side * a.camber * Math.PI) / 180;
@@ -171,16 +181,12 @@ export function vehicle(v, assets = {}) {
       root.add(part);
     }
   }
-  body.position.y = (heights[0] + heights[1]) / 2;
-  body.rotation.z = Math.atan2(heights[0] - heights[1], 2 * B);
-  if (customBody?.slot === "body") {
-    let m = cloneAsset(customBody.mesh);
-    m.scale.setScalar((2 * L) / customBody.mesh.userData.span);
-    m.position.y = customBody.raise;
-    m.rotation.y = (customBody.yaw * Math.PI) / 180;
-    body.add(m);
-    return root;
-  }
+  const frontX = hubs?.front.x ?? B;
+  const rearX = hubs?.rear.x ?? -B;
+  const slope = (heights[0] - heights[1]) / (frontX - rearX);
+  body.position.y = heights[1] - rearX * slope;
+  body.rotation.z = Math.atan(slope);
+  if (customBody?.slot === "body") return root;
   const base = truck ? 0.34 : 0.17;
   const outline = new T.Shape();
   outline.moveTo(-L, base);
