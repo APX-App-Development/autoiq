@@ -36,21 +36,47 @@ export const radius = (a) => a.diameter * 12.7 + (a.tire * a.ratio) / 100;
 export const poke = (a) => a.width * 12.7 - a.offset + a.spacer;
 export const mph = (a, b) => (60 * radius(a)) / radius(b);
 export function restore(s) {
-  const v = JSON.parse(s);
+  let v;
+  try { v = JSON.parse(s); }
+  catch { throw Error("Unreadable snapshot. Current build kept."); }
+  const color = value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+  const amount = value => Number.isFinite(value) && value >= 0;
   if (
-    v.version !== 1 ||
+    v?.version !== 1 ||
     !["Coupe", "Pickup"].includes(v.kind) ||
     !Array.isArray(v.products) ||
-    !/^#[0-9a-f]{6}$/i.test(v.paint)
+    !color(v.paint) || !v.front || !v.rear
   )
     throw Error("Unsupported build");
+  // Older builds can omit optional fields. Never inherit the open build's values.
+  const defaults = stock(v.kind);
+  for (const key of ["notes", "identity", "vehicle", "budget", "roughness", "bodyAsset"])
+    v[key] ??= defaults[key];
+  if (!amount(v.budget) || !amount(v.roughness) || v.roughness > 1 ||
+      ["notes", "identity", "vehicle"].some(key => typeof v[key] !== "string"))
+    throw Error("Invalid build settings. Current build kept.");
+  const ids = new Set();
+  for (const p of v.products) {
+    if (typeof p?.id !== "string" || !p.id.trim() || ids.has(p.id) ||
+        typeof p.name !== "string" ||
+        (p.number != null && typeof p.number !== "string" && !Number.isFinite(p.number)) ||
+        (p.status != null && typeof p.status !== "string") ||
+        (p.cost != null && !amount(p.cost)))
+      throw Error("Invalid saved part or cost. Current build kept.");
+    ids.add(p.id);
+  }
+  for (const id of [v.bodyAsset, v.front.asset, v.rear.asset]) {
+    if (id != null && (typeof id !== "string" || !id.trim() ||
+        id === "preview" || id.startsWith("preview:")))
+      throw Error("Invalid saved model reference. Current build kept.");
+  }
   for (const a of [v.front, v.rear]) {
     for (let [k, min, max] of fields)
       if (!Number.isFinite(a[k]) || a[k] < min || a[k] > max)
         throw Error("Invalid " + k);
     if (
       ![0, 1, 2].includes(a.design) ||
-      ![a.finish, a.brake].every((c) => /^#[0-9a-f]{6}$/i.test(c))
+      ![a.finish, a.brake].every(color)
     )
       throw Error("Invalid wheel");
   }
