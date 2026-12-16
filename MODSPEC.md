@@ -29,7 +29,7 @@ Local Chromium with software WebGL used the workshop source and a mock SDK. Desk
 ## Release gates and next work
 
 1. Exercise isolated test accounts in Base44. Confirm owner isolation for Vehicle and ModBuild, denied cross-user updates, admin-only uploads, draft invisibility, listing and unlisting, and storage limits. Recheck earlier Garage and VehicleDetail flows and service history. Review other legacy entity permissions separately.
-2. Test physical iOS/Android devices, long sessions, GPU pressure, selection after camera rotation, multi-touch, context restoration and high-detail models. Undo after switching external assets may require reopening the saved snapshot. The current gallery loads only the first 50 assets and 100 builds and parts.
+2. Test physical iOS/Android devices, long sessions, GPU pressure, selection after camera rotation, multi-touch, context restoration and high-detail models. Undo after switching external assets may require reopening the saved snapshot. Builds and assets load in pages. Parts remain limited to the first 100.
 3. Obtain licensed, separate meshes for the 2011 Camaro 2SS and 2020 Silverado 2500HD, including generation, trim and cab/bed metadata. Require commercial display, modification and redistribution rights, including textures and branding. Verify body dimensions and hub centers before exact previews. No exact models are included.
 4. Add server-side file inspection, storage quotas, protected object storage, deployment review, per-mesh anchors, model revisions, material mapping, compressed textures and LOD. Avoid trusting client validation alone. The current admin controls are for trusted administrators.
 5. Add authoritative VIN and fitment sources, licensed part feeds, provenance, price freshness and retailer URL verification before enabling checkout links. Manual status and budget entries are personal planning records. Never infer bolt pattern, load rating, brake clearance or safe fitment from appearance.
@@ -90,3 +90,6 @@ After a committed update and outside busy operations, drop local files absent fr
 
 ### 2026-12-16 ET — Cancel model reads on exit
 Garage teardown cancels current private downloads, blocks late signed URLs and releases models decoded after exit. In-flight SDK signing and parsing may still finish. Private uploads remain independent. All 56 Node tests passed including simulated navigation during signing, active fetch cancellation and late geometry disposal. Production build passed with stale browser data warnings. Pending live navigation and memory profiling on mobile networks.
+
+### 2026-12-16 ET — Older snapshots and assets
+Load 50 entries at a time with one lookahead record. Asset lists request metadata only. Preserve rows on retry and ignore superseded responses. All 59 Node tests passed including simulated 123-record retrieval, page boundaries, overlap and stale responses. Vite production build passed with stale browser data warnings. Pending authenticated multi-page browser verification and parts catalog pagination.
