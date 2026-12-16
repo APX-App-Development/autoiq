@@ -44,3 +44,14 @@ export async function modelDigest(bytes, expected, cached) {
     throw Error("Cached model differs from storage. Reload the garage before reopening.");
   return hash;
 }
+
+// A failed list refresh must never invite a duplicate create.
+export async function saveSnapshot(entity, record, refresh) {
+  await entity.create(record);
+  try {
+    await refresh();
+    return "Snapshot saved";
+  } catch {
+    return "Snapshot saved. Reload the garage to refresh the list.";
+  }
+}

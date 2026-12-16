@@ -41,3 +41,12 @@ test("legacy revision-only snapshots reopen and new saves require hashes", async
   assert.throws(()=>snapshot(build,{rim:{...row,sha256:undefined}}),/fingerprint/);
   await assert.rejects(restoreAssets(saved,()=>row,()=>({...row,sha256:"0".repeat(64)})),/file changed/);
 });
+test("save survives failed refresh without a duplicate write", async()=>{
+  const {saveSnapshot} = await import("../src/modspec/snapshot.js");
+  const rows = [];
+  const record = {name:"QA",configuration:snapshot(stock(),{})};
+  const result = await saveSnapshot({create:r=>rows.push(r)},record,async()=>{throw Error("offline");});
+  assert.match(result,/Snapshot saved.*Reload/);
+  assert.deepEqual(rows,[record]);
+  await assert.rejects(saveSnapshot({create:async()=>{throw Error("denied");}},record,()=>assert.fail()),/denied/);
+});

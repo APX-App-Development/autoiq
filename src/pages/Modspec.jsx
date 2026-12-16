@@ -2,7 +2,7 @@ import { createPager } from "../modspec/pages.js";
 import { acceptDecoded, prunePreviews, releaseAssets } from "../modspec/cache.js";
 import { isPreview, previewId, promote } from "../modspec/preview.js";
 import { bodyStatus } from "../modspec/identity.js";
-import { snapshot, restoreAssets, modelDigest } from "../modspec/snapshot.js";
+import { snapshot, restoreAssets, modelDigest, saveSnapshot } from "../modspec/snapshot.js";
 import { canPaint, canTintRim } from "../modspec/finish.js";
 import React, { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
@@ -212,12 +212,11 @@ export default function Modspec() {
   }
   async function save() {
     if (!user || !name.trim()) throw Error("Name the build first");
-    await db.ModBuild.create({
+    const confirmation = await saveSnapshot(db.ModBuild, {
       name: name.trim(),
       configuration: snapshot(v, loaded),
-    });
-    await saveList();
-    E("Snapshot saved");
+    }, saveList);
+    E(confirmation);
   }
   async function load(b) {
     const next = restore(b.configuration);
