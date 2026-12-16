@@ -1,3 +1,4 @@
+import { linkedParts } from "../modspec/catalog.js";
 import { createPager } from "../modspec/pages.js";
 import { acceptDecoded, prunePreviews, releaseAssets } from "../modspec/cache.js";
 import { isPreview, previewId, promote } from "../modspec/preview.js";
@@ -14,7 +15,7 @@ export default function Modspec() {
   const [search, searchParts] = useState("");
   const [user, U] = useState(null),
     [cars, C] = useState([]),
-    [parts, P] = useState([]),
+    [{ items: parts, more: moreParts }, P] = useState({items:[], more:false}),
     [{ items: saves, more: moreSaves }, S] = useState({items:[], more:false}),
     [{ items: assets, more: moreAssets }, A] = useState({items:[], more:false}),
     [loaded, M] = useState({});
@@ -51,6 +52,11 @@ export default function Modspec() {
     initial = stock(v.kind),
     ref = initial[side];
   const admin = user?.role === "admin";
+  const [pageParts] = useState(() => createPager(50, P));
+  const partList = (append = false) => pageParts(
+    (limit, skip) => db.Part.list("-created_date", limit, skip,
+      ["id", "brand", "name", "part_number"]), append
+  );
   const [pageSaves] = useState(() => createPager(50, S));
   const [pageAssets] = useState(() => createPager(50, A));
   const saveList = (append = false) => pageSaves(
@@ -85,7 +91,7 @@ export default function Modspec() {
               T("Builds");
             }
           }),
-          db.Part.list("-created_date", 100).then(P),
+          partList(),
         ]);
         if (results.some((r) => r.status === "rejected"))
           H("Some garage, build or catalog records could not load.");
@@ -237,25 +243,13 @@ export default function Modspec() {
     if (signal.aborted) throw signal.reason;
     return storeAsset(acceptDecoded(await decode(bytes, { ...row, sha256 }), signal));
   }
-  function attach(item) {
-    const product = parts.find((p) => p.id === item.part_id);
-    const products =
-      product && !v.products.some((p) => p.id === product.id)
-        ? [
-            ...v.products,
-            {
-              id: product.id,
-              name: product.name,
-              number: product.part_number,
-              status: "Planned",
-              cost: null,
-            },
-          ]
-        : v.products;
-    change({
-      products,
-      ...attachAsset(v, item, side, both),
-    });
+  async function attach(item) {
+    const { products, unavailable } = await linkedParts(
+      v.products, parts, item.part_id, id => db.Part.get(id)
+    );
+    if (lifetime.current.aborted) return;
+    change({ products, ...attachAsset(v, item, side, both) });
+    if (unavailable) E("Model loaded. Linked part unavailable and omitted from the parts list.");
   }
   async function preview(file) {
     const signal = lifetime.current;
@@ -274,7 +268,7 @@ export default function Modspec() {
     D(meta);
     obj.draft = { id: obj.id, meta: { ...meta }, file };
     storeAsset(obj);
-    attach(obj);
+    await attach(obj);
   }
   const car = cars.find((c) => c.id === v.vehicle);
   const selectedBody = loaded[v.bodyAsset];
@@ -709,7 +703,7 @@ export default function Modspec() {
                 ))}
                 <input
                   aria-label="Filter parts"
-                  placeholder="Search brand, name or SKU"
+                  placeholder="Filter loaded parts by brand, name or SKU"
                   value={search}
                   onChange={(e) => searchParts(e.target.value)}
                 />
@@ -743,6 +737,11 @@ export default function Modspec() {
                       + {p.brand} {p.name}
                     </button>
                   ))}
+                {moreParts && (
+                  <button disabled={busy} onClick={() => run(() => partList(true))}>
+                    Load more parts
+                  </button>
+                )}
                 {!parts.length && <p>No AutoIQ parts available.</p>}
                 <button
                   onClick={() => {
@@ -786,8 +785,7 @@ export default function Modspec() {
                     <button
                       onClick={() =>
                         run(async () => {
-                          await fetchAsset(item.id);
-                          attach(item);
+                          await attach(await fetchAsset(item.id));
                         })
                       }
                     >
@@ -848,6 +846,11 @@ export default function Modspec() {
                           </option>
                         ))}
                       </select>
+                    )}
+                    {meta.slot === "wheel" && moreParts && (
+                      <button disabled={busy} onClick={() => run(() => partList(true))}>
+                        Load more reference parts
+                      </button>
                     )}
                     {[
                       "name",
