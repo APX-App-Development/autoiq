@@ -66,3 +66,6 @@ GLB authors can set extras.modspecVehicle on the active scene with year, make, m
 
 ### 2026-12-16 ET — Vertical hub alignment
 Set active GLB scene extras.modspecHubHeights to true only for measured four-marker bodies. Solve pitch and vertical translation using tire radii and axle lifts, retaining manual raise as additional clearance. Legacy and inconsistent vertical pairs retain horizontal placement. Visual geometry only. All 33 Node tests passed including synthetic uneven heights, manual raise and invalid pair fallback. Production build passed with stale browser data warnings. Next verify with licensed body GLBs and physical reference dimensions.
+
+### 2026-12-16 ET — Orientation-aware body scaling
+Measure body vertices at configured yaw and convert the center back to local space before caching. Sideways imports now normalize against the intended chassis length. This remains a generic length target, not verified dimensions. All 39 Node tests passed including offset synthetic GLB decode and assembly at five yaw settings and invalid rotation rejection. Vite production build passed with stale browser data warnings. Pending licensed body and mobile performance checks for vertex measurement.
