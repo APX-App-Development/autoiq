@@ -156,3 +156,54 @@ test("independent body and axle assets survive attachment and serialization", as
   release(car);
   for (const asset of Object.values(assets)) release(asset.mesh);
 });
+
+function texturedGLB({ width = 1024, external = false, large = false } = {}) {
+  const bin = new Uint8Array(large ? 600064 : 64);
+  const png = new DataView(bin.buffer,36,24);
+  png.setUint32(0,0x89504e47); png.setUint32(4,0x0d0a1a0a);
+  png.setUint32(8,13); png.setUint32(12,0x49484452);
+  png.setUint32(16,width); png.setUint32(20,1024);
+  const doc = { asset: { version: "2.0" }, buffers: [{ byteLength: bin.length }],
+    bufferViews: [{ buffer: 0, byteLength: 36 }, { buffer: 0, byteOffset: 36, byteLength: 24 }],
+    accessors: [{ bufferView: 0, componentType: 5126, type: "VEC3", count: 3 }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }], nodes: [{ mesh: 0 }],
+    images: [external ? { uri: "https://example.com/image.png" } : { bufferView: 1, mimeType: "image/png" }] };
+  let json = JSON.stringify(doc);
+  while (json.length % 4) json += " ";
+  const bytes = new ArrayBuffer(28 + json.length + bin.length);
+  const view = new DataView(bytes);
+  [0x46546c67,2,bytes.byteLength,json.length,0x4e4f534a].forEach((x,i) => view.setUint32(i*4,x,true));
+  new Uint8Array(bytes,20,json.length).set(new TextEncoder().encode(json));
+  view.setUint32(20+json.length,bin.length,true);
+  view.setUint32(24+json.length,0x004e4942,true);
+  new Uint8Array(bytes,28+json.length).set(bin);
+  return bytes;
+}
+test("large embedded texture metadata passes; external and oversized textures fail", () => {
+  const good = texturedGLB({large:true});
+  assert.ok(good.byteLength > 500000);
+  assert.equal(validate(good).images.length, 1);
+  assert.throws(() => validate(texturedGLB({external:true})), /embedded/);
+  assert.throws(() => validate(texturedGLB({width:8192})), /Texture limit/);
+  assert.throws(() => validate(good.slice(0,-1)), /GLB/);
+});
+test("private upload and bounded signed download, legacy payload preserved", async () => {
+  const { uploadAsset, readAsset } = await import("../src/modspec/storage.js");
+  const bytes = texturedGLB(), file = new Blob([bytes]);
+  const core = {
+    UploadPrivateFile: async ({file: sent}) => { assert.equal(sent,file); return {file_uri:"private/test.glb"}; },
+    CreateFileSignedUrl: async ({file_uri,expires_in}) => {
+      assert.equal(file_uri,"private/test.glb"); assert.equal(expires_in,300);
+      return {signed_url:"https://example.com/signed"};
+    }
+  };
+  const row = await uploadAsset(core,file);
+  assert.deepEqual(row,{file_uri:"private/test.glb",byte_size:file.size});
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(bytes);
+  try {
+    assert.deepEqual(await readAsset(core,row),bytes);
+    await assert.rejects(readAsset(core,{...row,byte_size:1}), /Incomplete/);
+    assert.deepEqual(await readAsset(core,{payload:Buffer.from(bytes).toString("base64")}),bytes);
+  } finally { globalThis.fetch = originalFetch; }
+});
