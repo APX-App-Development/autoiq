@@ -1,3 +1,4 @@
+import { snapshot, restoreAssets } from "../modspec/snapshot.js";
 import { canPaint, canTintRim } from "../modspec/finish.js";
 import React, { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
@@ -194,21 +195,22 @@ export default function Modspec() {
     if (!user || !name.trim()) throw Error("Name the build first");
     await db.ModBuild.create({
       name: name.trim(),
-      configuration: JSON.stringify(v),
+      configuration: snapshot(v, loaded),
     });
     await saveList();
     E("Snapshot saved");
   }
   async function load(b) {
     const next = restore(b.configuration);
-    await Promise.all(assetIds(next).map(fetchAsset));
+    await restoreAssets(next, id => db.ModAsset.get(id), fetchAsset);
     change(next);
     N(b.name);
   }
-  async function fetchAsset(id) {
-    if (cache.current[id]) return cache.current[id];
-    const row = await db.ModAsset.get(id);
+  async function fetchAsset(id, fresh) {
+    if (!fresh && cache.current[id]) return cache.current[id];
+    const row = fresh ?? await db.ModAsset.get(id);
     if (!row || (!admin && !row.published)) throw Error("Asset unavailable");
+    if (cache.current[id]) return cache.current[id];
     const { decode } = await import("../modspec/studio.js");
     const bytes = await readAsset(base44.integrations.Core, row);
     return storeAsset(await decode(bytes, row));
