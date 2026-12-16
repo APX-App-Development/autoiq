@@ -45,4 +45,7 @@
 .ms-scroll{padding:8px 12px}
 }
 @media(max-height:510px) and (orientation:landscape){.ms-grid{grid-template-columns:1fr 310px;grid-template-rows:100%}.ms-top p{display:none}}
+.ms-part{display:grid;gap:7px;padding:12px;border:1px solid #3a3f48;border-radius:8px}
+.ms-stage canvas{display:block}
+.ms aside .ms-scroll>input,.ms aside textarea,.ms aside select{width:100%}
 

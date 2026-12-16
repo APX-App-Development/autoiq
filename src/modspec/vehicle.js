@@ -32,7 +32,8 @@ export function vehicle(v,custom){
  const root=new T.Group(),body=new T.Group();root.add(body);body.name='paint'
  const paint=mat(v.paint,.53,v.roughness),glass=mat(0x172230,.65,.13),black=mat(0x101217,.36),lamp=new T.MeshBasicMaterial({color:0xe6f5ff}),red=new T.MeshBasicMaterial({color:0xff2420})
  const heights=[]
- for(const [key,sign] of [['front',1],['rear',-1]]){
+ for(const key of ['front','rear']){
+ const sign=key==='front'?1:-1
  const a=v[key],r=radius(a)/1000
  heights.push(r-R+a.lift/1000)
  for(const side of [-1,1]){

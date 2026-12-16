@@ -25,6 +25,9 @@
     },
     "payload": {
       "type": "string"
+    },
+    "part_id": {
+      "type": "string"
     }
   },
   "required": [

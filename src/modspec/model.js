@@ -1,7 +1,7 @@
-export const axle={design:0,diameter:19,width:9,tire:255,ratio:40,offset:30,spacer:0,camber:0,finish:'#a0a5af',brake:'#ed4020',lift:0}
+export const axle={asset:null,design:0,diameter:19,width:9,tire:255,ratio:40,offset:30,spacer:0,camber:0,finish:'#a0a5af',brake:'#ed4020',lift:0}
 export function stock(kind='Coupe'){
  const spec=kind==='Pickup'?{...axle,diameter:20,width:10,tire:285,ratio:60}:axle
- return {version:1,kind,paint:'#ff590e',roughness:0.24,front:{...spec},rear:{...spec},vehicle:'',products:[],notes:'',budget:0,identity:''}
+ return {version:1,bodyAsset:null,kind,paint:'#ff590e',roughness:0.24,front:{...spec},rear:{...spec},vehicle:'',products:[],notes:'',budget:0,identity:''}
 }
 export const radius=a=>a.diameter*12.7+a.tire*a.ratio/100
 export const poke=a=>a.width*12.7-a.offset+a.spacer

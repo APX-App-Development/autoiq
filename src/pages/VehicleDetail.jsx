@@ -123,6 +123,9 @@ export default function VehicleDetailPage() {
         </motion.div>
       }
 
+      <Link className="block bg-zinc-950 text-white rounded-xl p-4 mx-4 mt-4" to={createPageUrl('Modspec')+'?vehicle='+encodeURIComponent(vehicleId)}>
+        <strong className="italic">MOD<span style={{color:'#ff5a00'}}>SPEC</span></strong> · Open 3D workshop →
+      </Link>
       {/* Stats Grid */}
       <div className="grid grid-cols-4 gap-2 p-4">
         <Card className="p-3 text-center border-0 shadow-sm">

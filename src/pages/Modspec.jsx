@@ -4,18 +4,23 @@ import {stock,fields,restore,radius,mph,poke} from '../modspec/model.js'
 import '../modspec/style.css'
 
 export default function Modspec(){
+const [search,searchParts]=useState('')
 const [user,U]=useState(null),[cars,C]=useState([]),[parts,P]=useState([]),[saves,S]=useState([]),[assets,A]=useState([]),[asset,M]=useState(null)
 const [v,V]=useState(()=>stock()),[tab,T]=useState('Wheels'),[side,F]=useState('front'),[both,B]=useState(true),[name,N]=useState('Project 01'),[compare,K]=useState(false),[msg,E]=useState('Loading studio…'),[error,H]=useState(''),[ready,R]=useState(false),[busy,J]=useState(false),[refresh,Q]=useState(0)
-const [meta,D]=useState({name:'',license:'',revision:'1',slot:'wheel',raise:0,yaw:0,published:false}),[draft,G]=useState(null)
+const [meta,D]=useState({part_id:'',name:'',license:'',revision:'1',slot:'wheel',raise:0,yaw:0,published:false}),[draft,G]=useState(null)
 const past=useRef([]),future=useRef([]),host=useRef(null),engine=useRef(null),root=useRef(null)
 const db=base44.entities,a=v[side],initial=stock(v.kind),ref=initial[side]
 const admin=user?.role==='admin'
 const saveList=async()=>S(await db.ModBuild.list('-created_date',100))
-const assetList=async()=>A(await db.ModAsset.list('-created_date',50,['id','name','revision','slot','published']))
+const assetList=async()=>A(await db.ModAsset.list('-created_date',50,0,['id','name','revision','slot','published','part_id']))
 useEffect(()=>{
 base44.auth.me().then(async u=>{
  U(u)
- const results=await Promise.allSettled([saveList(),assetList(),db.Vehicle.filter({created_by_id:u.id}).then(C),db.Part.list('-created_date',100).then(P)])
+ const results=await Promise.allSettled([saveList(),assetList(),db.Vehicle.filter({created_by_id:u.id},'-created_date',100,0,['id','year','make','model','trim']).then(rows=>{
+ C(rows)
+ const id=new URLSearchParams(window.location.search).get('vehicle')
+ if(id&&rows.some(row=>row.id===id)){V(current=>({...current,vehicle:id}));T('Builds')}
+}),db.Part.list('-created_date',100).then(P)])
  if(results.some(r=>r.status==='rejected'))H('Some garage, build or catalog records could not load.')
 }).catch(()=>H('Sign in to AutoIQ to save and access your garage.'))
 },[])
@@ -40,7 +45,7 @@ function change(diff){
 function step(from,to){if(from.current.length){to.current.push(v);V(from.current.pop());K(false)}}
 function adjust(diff){change(Object.fromEntries((both?['front','rear']:[side]).map(k=>[k,{...v[k],...diff}])))}
 async function run(task){if(busy)return;J(true);H('');try{await task()}catch(e){H(e.message||'Action failed')}finally{J(false)}}
-async function save(){if(!name.trim())throw Error('Name the build first');await db.ModBuild.create({name:name.trim(),configuration:JSON.stringify(v)});await saveList();E('Snapshot saved')}
+async function save(){if(!user||!name.trim())throw Error('Name the build first');await db.ModBuild.create({name:name.trim(),configuration:JSON.stringify(v)});await saveList();E('Snapshot saved')}
 async function load(b){
  const next=restore(b.configuration)
  const id=next.bodyAsset||next.front.asset||next.rear.asset
@@ -58,7 +63,9 @@ async function fetchAsset(id){
 function attach(item){
  const front={...v.front,asset:null},rear={...v.rear,asset:null}
  if(item.slot==='wheel'){if(both||side==='front')front.asset=item.id;if(both||side==='rear')rear.asset=item.id}
- change({bodyAsset:item.slot==='body'?item.id:null,front,rear})
+ const product=parts.find(p=>p.id===item.part_id)
+ const products=product&&!v.products.some(p=>p.id===product.id)?[...v.products,{id:product.id,name:product.name,number:product.part_number,status:'Planned',cost:null}]:v.products
+ change({products,bodyAsset:item.slot==='body'?item.id:null,front,rear})
 }
 async function preview(file){
  if(!file||!file.name.toLowerCase().endsWith('.glb')||file.size>500000)throw Error('Choose a GLB up to 500 KB')
@@ -68,14 +75,17 @@ async function preview(file){
  let raw='';for(const b of new Uint8Array(bytes))raw+=String.fromCharCode(b)
  G({...meta,payload:btoa(raw)});M(obj);attach(obj)
 }
+const car=cars.find(c=>c.id===v.vehicle)
+const estimate=v.products.reduce((sum,p)=>sum+(p.cost||0),0)
+function reviseProduct(id,patch){change({products:v.products.map(item=>item.id===id?{...item,...patch}:item)})}
 const custom=v.bodyAsset||v.front.asset||v.rear.asset
 const sections=['Wheels','Stance','Paint','Parts','Builds','Assets']
 function range(label,key,value,min,max,step,unit,fn){return <label key={key}>{label}<strong>{value} {unit}</strong><input type="range" aria-label={label} min={min} max={max} step={step} value={value} onChange={e=>fn({[key]:+e.target.value})}/></label>}
 return <div ref={root} className="ms">
-<header><a href="/Garage">‹ Garage</a><h1>MOD<span>SPEC</span></h1><button onClick={()=>step(past,future)} disabled={!past.current.length}>Undo</button><button onClick={()=>step(future,past)} disabled={!future.current.length}>Redo</button><button className="hot" disabled={!user||busy||custom==='preview'} onClick={()=>run(save)}>Save</button></header>
+<header><a href="/Garage">‹ Garage</a><h1>MOD<span>SPEC</span></h1><button onClick={()=>step(past,future)} disabled={!past.current.length}>Undo</button><button onClick={()=>step(future,past)} disabled={!future.current.length}>Redo</button><button className="hot" disabled={!user||busy||custom==='preview'||(!!custom&&custom!==asset?.id)} onClick={()=>run(save)}>Save</button></header>
 <div className="ms-grid"><section>
 <div className="ms-stage" ref={host}/>
-<div className="ms-top"><small>DEVELOPMENT MODEL　 /　 {compare?'STOCK':'CUSTOM'}</small><h2>{custom&&!compare?'Asset preview': 'Generic '+v.kind}</h2><p>{msg||'Drag to orbit • Pinch to zoom • Tap a wheel'}</p></div>
+<div className="ms-top"><small>DEVELOPMENT MODEL　 /　 {compare?'STOCK':'CUSTOM'}</small><h2>{custom&&!compare?'Asset preview': 'Generic '+v.kind}</h2>{car&&<p>{car.year} {car.make} {car.model} · reference only</p>}<p>{msg||'Drag to orbit • Pinch to zoom • Tap a wheel'}</p></div>
 <div className="ms-tools">{['Studio','Front','Side','Rear'].map(c=><button key={c} onClick={()=>engine.current?.camera(c)}>{c}</button>)}
 <button className={compare?'on':''} onClick={()=>K(!compare)}>{compare?'Show build':'Compare'}</button>
 <button onClick={()=>engine.current?.shot()}>PNG</button>
@@ -111,24 +121,30 @@ return <div ref={root} className="ms">
 <input placeholder="Year / make / model / trim" value={v.identity} onChange={e=>change({identity:e.target.value})}/>
 <p>Reference only. No exact model match. Saving never edits Garage.</p>
 <textarea placeholder="Build notes" value={v.notes} onChange={e=>change({notes:e.target.value})}/>
-<button disabled={!user||busy||custom==='preview'} onClick={()=>run(save)}>Save new snapshot</button>
+<button disabled={!user||busy||custom==='preview'||(!!custom&&custom!==asset?.id)} onClick={()=>run(save)}>Save new snapshot</button>
 <h3>Saved versions</h3>{saves.map(b=><button key={b.id} onClick={()=>run(()=>load(b))}>{b.name} · {new Date(b.created_date).toLocaleString()}</button>)}
 {!saves.length&&<p>No saved versions.</p>}</>}
 {tab==='Parts'&&<>
 <h3>AutoIQ parts • {v.products.length} selected</h3><p>Catalog references only. Exact 3D and retailer links unverified.</p>
 <label>Budget $<input type="number" min="0" value={v.budget} onChange={e=>change({budget:Math.max(0,+e.target.value)})}/></label>
-{v.products.map(p=><button key={p.id} onClick={()=>change({products:v.products.filter(x=>x.id!==p.id)})}>− {p.name}</button>)}
-{parts.filter(p=>!v.products.some(x=>x.id===p.id)).map(p=><button key={p.id} onClick={()=>change({products:[...v.products,{id:p.id,name:p.name,number:p.part_number}]})}>+ {p.brand} {p.name}</button>)}
+<p>Entered costs ${estimate.toFixed(2)} · {v.products.filter(p=>p.cost==null).length} unpriced{v.budget>0?' · $'+(v.budget-estimate).toFixed(2)+' left':''}</p>
+{v.products.map(p=><div className="ms-part" key={p.id}><b>{p.name}</b><p>{p.number}</p>
+<label>Cost $<input style={{width:100}} type="number" step=".01" min="0" value={p.cost??''} onChange={e=>reviseProduct(p.id,{cost:e.target.value===''?null:Math.max(0,+e.target.value)})}/></label>
+<select aria-label="Part status" value={p.status||'Planned'} onChange={e=>reviseProduct(p.id,{status:e.target.value})}>{['Planned','Purchased','Installed'].map(status=><option key={status}>{status}</option>)}</select>
+<button onClick={()=>change({products:v.products.filter(x=>x.id!==p.id)})}>Remove</button></div>)}
+<input aria-label="Filter parts" placeholder="Search brand, name or SKU" value={search} onChange={e=>searchParts(e.target.value)}/>
+{parts.filter(p=>[p.brand,p.name,p.part_number].join(' ').toLowerCase().includes(search.toLowerCase())&&!v.products.some(x=>x.id===p.id)).map(p=><button key={p.id} onClick={()=>change({products:[...v.products,{id:p.id,name:p.name,number:p.part_number,status:'Planned',cost:null}]})}>+ {p.brand} {p.name}</button>)}
 {!parts.length&&<p>No AutoIQ parts available.</p>}
 <button onClick={()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(v,null,2)],{type:'application/json'}));a.download='modspec-build.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}}>Export build + parts</button></>}
 {tab==='Assets'&&<>
-<h3>Generic chassis</h3><div className="ms-row">{['Coupe','Pickup'].map(k=><button className={v.kind===k&&!custom?'on':''} key={k} onClick={()=>{change({...stock(k),bodyAsset:null});M(null)}}>{k}</button>)}</div>
+<h3>Generic chassis</h3><div className="ms-row">{['Coupe','Pickup'].map(k=><button className={v.kind===k&&!custom?'on':''} key={k} onClick={()=>{change({...stock(k),bodyAsset:null});M(null);G(null)}}>{k}</button>)}</div>
 <p>Changing chassis resets the configuration. One external asset at a time. Wheels follow the selected axle.</p>
 {assets.map(item=><div key={item.id}><button onClick={()=>run(async()=>{await fetchAsset(item.id);attach(item)})}>{item.name} · {item.slot} v{item.revision}</button>
 {admin&&<button onClick={()=>run(async()=>{await db.ModAsset.update(item.id,{published:!item.published});await assetList()})}>{item.published?'Unlist':'Approve & list'}</button>}</div>)}
 {admin&&<>
 <h3>Admin / GLB studio</h3><p>Self-contained static GLB ≤ 500 KB. Body faces +X, Y up. Wheel face +Z. Configure before selecting file. Confirm rights before listing.</p>
-<select value={meta.slot} onChange={e=>{D({...meta,slot:e.target.value});G(null)}}><option value="wheel">Wheel</option><option value="body">Body shell</option></select>
+<select value={meta.slot} onChange={e=>{D({...meta,part_id:'',slot:e.target.value});G(null)}}><option value="wheel">Wheel</option><option value="body">Body shell</option></select>
+{meta.slot==='wheel'&&<select aria-label="Reference part" value={meta.part_id} onChange={e=>{D({...meta,part_id:e.target.value});G(null)}}><option value="">No part association</option>{parts.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>}
 {['name','license','revision',...(meta.slot==='body'?['raise','yaw']:[])].map(k=><label key={k}>{k}<input type={['raise','yaw'].includes(k)?'number':'text'} value={meta[k]} onChange={e=>{D({...meta,[k]:e.target.type==='number'?+e.target.value:e.target.value});G(null)}}/></label>)}
 <input type="file" accept=".glb" onChange={e=>{G(null);const f=e.target.files[0];e.target.value='';run(()=>preview(f))}}/>
 <button disabled={!draft||busy||!draft.license.trim()||!draft.name.trim()||!draft.revision.trim()} onClick={()=>run(async()=>{const row=await db.ModAsset.create(draft);G(null);await assetList();M({...asset,id:row.id});attach(row);E('Draft stored')})}>Upload as private draft</button></>}</>}
