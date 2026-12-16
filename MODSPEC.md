@@ -69,3 +69,6 @@ Set active GLB scene extras.modspecHubHeights to true only for measured four-mar
 
 ### 2026-12-16 ET — Orientation-aware body scaling
 Measure body vertices at configured yaw and convert the center back to local space before caching. Sideways imports now normalize against the intended chassis length. This remains a generic length target, not verified dimensions. All 39 Node tests passed including offset synthetic GLB decode and assembly at five yaw settings and invalid rotation rejection. Vite production build passed with stale browser data warnings. Pending licensed body and mobile performance checks for vertex measurement.
+
+### 2026-12-16 ET — Reuse geometry for stance changes
+Lift, camber, spacer and offset edits update transforms on the existing assembly. Other axle changes still rebuild. All 42 Node tests passed, including 100 updates per generic chassis with stable geometry IDs and final transforms matching fresh assemblies. Production build passed with stale browser data warnings. Next profile browser frame times, selection highlight allocations and imported bodies on mobile.
