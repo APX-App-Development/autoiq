@@ -35,3 +35,6 @@ Local Chromium with software WebGL used the workshop source and a mock SDK. Desk
 5. Add authoritative VIN and fitment sources, licensed part feeds, provenance, price freshness and retailer URL verification before enabling checkout links. Manual status and budget entries are personal planning records. Never infer bolt pattern, load rating, brake clearance or safe fitment from appearance.
 6. Candidate multi-view research only: https://docs.meshy.ai/en/api/v2/multi-image-to-3d and https://docs.tripo3d.ai/model-generation/multiview-to-model-p1-20260311.html . No requests sent. Require explicit provider selection, rights review, consent, geometry checks and scale calibration before connecting. Photo reconstruction, exact twins, external sharing, automatic installation sync and MechanicHQ authorization are future work.
 
+
+### 2026-12-15 ET — Garage gesture selection (4b05af6)
+Keep OrbitControls in charge of capture. Reject cancelled, multi-pointer and out-and-back drags beyond six CSS pixels. All 14 Node tests passed including four new gesture regressions. Production build passed with stale browser data warnings. Next verify pinch, orbit and fresh taps on iOS Safari and Android Chrome with actual WebGL. Licensed exact meshes remain outstanding.
