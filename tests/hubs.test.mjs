@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Group } from "three";
+import { Group, Vector3 } from "three";
 import { vehicle } from "../src/modspec/vehicle.js";
 import { stock } from "../src/modspec/model.js";
 
-function render(change) {
+function render(change, lift = 0, raise = 0) {
   const mesh = new Group();
   mesh.userData.span = 2.26;
   for (const [axle,x,z] of [["front",-0.8,0.42],["rear",0.6,0.39]]) {
@@ -19,7 +19,8 @@ function render(change) {
   const v = stock();
   v.bodyAsset = "custom";
   v.front.spacer = 10;
-  return vehicle(v,{custom:{mesh,slot:"body",yaw:180,raise:0}});
+  v.front.lift = lift;
+  return vehicle(v,{custom:{mesh,slot:"body",yaw:180,raise}});
 }
 test("scaled and rotated hub pairs drive wheelbase and independent tracks", () => {
   const car = render(() => {});
@@ -35,4 +36,25 @@ test("incomplete or asymmetric rear markers invalidate both axles", () => {
     assert.equal(car.getObjectByName("front").position.x,1.36);
     assert.equal(car.getObjectByName("rear").position.x,-1.36);
   }
+});
+
+test("measured hub heights follow pitch, ride height and manual body raise", () => {
+  const car = render(mesh => {
+    mesh.userData.hubHeights = true;
+    for (const m of mesh.children) m.position.y = m.name.includes("front") ? 0.11 : 0.16;
+  }, 125, 0.03);
+  for (const axle of ["front", "rear"]) {
+    const hub = car.getObjectByName("modspec_" + axle + "_a").getWorldPosition(new Vector3());
+    const wheel = car.getObjectByName(axle).position;
+    assert.ok(Math.abs(hub.x - wheel.x) < 1e-6);
+    assert.ok(Math.abs(hub.y - wheel.y - 0.03 - (axle === "front" ? 0.125 : 0)) < 1e-6);
+  }
+});
+test("inconsistent hub heights retain horizontal-only behavior", () => {
+  const car = render(mesh => {
+    mesh.userData.hubHeights = true;
+    mesh.children[0].position.y = 0.2;
+  });
+  assert.equal(car.children[0].position.y,0);
+  assert.equal(car.children[0].rotation.z,0);
 });

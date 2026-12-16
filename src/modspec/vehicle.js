@@ -1,5 +1,5 @@
 import { applyFinish, tintRim } from "./finish.js";
-import { hubLayout } from "./hubs.js";
+import { hubLayout, alignHubs } from "./hubs.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { radius, stock } from "./model.js";
@@ -189,6 +189,7 @@ export function vehicle(v, assets = {}) {
   const slope = (heights[0] - heights[1]) / (frontX - rearX);
   body.position.y = heights[1] - rearX * slope;
   body.rotation.z = Math.atan(slope);
+  if (hubs) alignHubs(root, body, hubs, heights, R, customBody.raise ?? 0);
   if (customBody?.slot === "body") return root;
   const base = truck ? 0.34 : 0.17;
   const outline = new T.Shape();

@@ -25,6 +25,7 @@ export async function decode(bytes, meta) {
   scene.position.sub(bounds.getCenter(new T.Vector3()));
   if (meta.slot === "body") scene.position.y += sz.y / 2;
   mesh.userData.span = span;
+  mesh.userData.hubHeights = scene.userData.modspecHubHeights === true;
   return { ...meta, mesh, bodyLabels: meta.slot === "body" ? scene.userData.modspecVehicle : undefined };
 }
 export function studio(host, select) {
