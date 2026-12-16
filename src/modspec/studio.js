@@ -1,3 +1,4 @@
+import { aspectScale, reframe } from "./framing.mjs";
 import { tapTracker } from "./tap.mjs";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -93,7 +94,6 @@ export function studio(host, select) {
     last,
     lastAsset,
     frame,
-    view = "Studio",
     quality = 1.45,
     highlight;
   function draw() {
@@ -101,9 +101,8 @@ export function studio(host, select) {
     frame = requestAnimationFrame(() => renderer.render(scene, cam));
   }
   function camera(name) {
-    view = name;
     const d =
-      (last?.kind === "Pickup" ? 7.2 : 6.05) * Math.max(1, 1.67 / cam.aspect);
+      (last?.kind === "Pickup" ? 7.2 : 6.05) * aspectScale(cam.aspect);
     cam.position
       .fromArray(
         {
@@ -125,9 +124,8 @@ export function studio(host, select) {
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, quality));
     renderer.setSize(w, h);
-    cam.aspect = w / h;
-    cam.updateProjectionMatrix();
-    camera(view);
+    reframe(cam, controls, w / h);
+    draw();
   }
   const observer = new ResizeObserver(resize);
   observer.observe(host);
