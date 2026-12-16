@@ -92,6 +92,7 @@ export default function Modspec() {
       .catch(() => H("Sign in to AutoIQ to save and access your garage."));
   }, []);
   useEffect(() => {
+    R(false);
     let alive = true,
       api;
     import("../modspec/studio.js")
@@ -110,9 +111,14 @@ export default function Modspec() {
         const canvas = host.current.firstChild;
         canvas.onwebglcontextlost = (e) => {
           e.preventDefault();
+          R(false);
           H("Graphics interrupted. Retry the studio.");
         };
-        canvas.onwebglcontextrestored = () => Q((n) => n + 1);
+        canvas.onwebglcontextrestored = () => {
+          if (!alive) return;
+          H(message => message.startsWith("Graphics interrupted") ? "" : message);
+          Q(n => n + 1);
+        };
         R(true);
         E("");
       })
@@ -345,7 +351,10 @@ export default function Modspec() {
             <button className={compare ? "on" : ""} onClick={() => K(!compare)}>
               {compare ? "Show build" : "Compare"}
             </button>
-            <button onClick={() => engine.current?.shot()}>PNG</button>
+            <button
+              disabled={!ready || busy || (!compare && missing)}
+              onClick={() => run(() => engine.current?.shot())}
+            >PNG</button>
             {document.fullscreenEnabled && (
               <button
                 aria-label="Fullscreen"

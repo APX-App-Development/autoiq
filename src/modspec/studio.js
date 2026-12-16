@@ -1,3 +1,4 @@
+import { capturePng, downloadPng } from "./export.js";
 import { viewportSizer } from "./viewport.js";
 import { axleSelection } from "./selection.js";
 import { applyFinish } from "./finish.js";
@@ -201,12 +202,9 @@ export function studio(host, select) {
       if (reset) camera("Studio");
       draw();
     },
-    shot() {
-      renderer.render(scene, cam);
-      const a = document.createElement("a");
-      a.download = "MODSPEC.png";
-      a.href = el.toDataURL();
-      a.click();
+    async shot() {
+      const blob = await capturePng(renderer, scene, cam, highlight.group);
+      if (el.isConnected) downloadPng(blob);
     },
     dispose() {
       observer.disconnect();
