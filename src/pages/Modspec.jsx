@@ -1,3 +1,4 @@
+import { bodyStatus } from "../modspec/identity.js";
 import { snapshot, restoreAssets, modelDigest } from "../modspec/snapshot.js";
 import { canPaint, canTintRim } from "../modspec/finish.js";
 import React, { useState, useEffect, useRef } from "react";
@@ -252,6 +253,8 @@ export default function Modspec() {
     attach(obj);
   }
   const car = cars.find((c) => c.id === v.vehicle);
+  const selectedBody = loaded[v.bodyAsset];
+  const bodyNote = selectedBody?.slot === "body" ? bodyStatus(car, selectedBody.bodyLabels) : "";
   const estimate = v.products.reduce((sum, p) => sum + (p.cost || 0), 0);
   function reviseProduct(id, patch) {
     change({
@@ -330,6 +333,7 @@ export default function Modspec() {
                 {car.year} {car.make} {car.model} · reference only
               </p>
             )}
+            {!compare && bodyNote && <p role="status">{bodyNote}</p>}
             <p>{msg || "Drag to orbit • Pinch to zoom • Tap a wheel"}</p>
           </div>
           <div className="ms-tools">
@@ -574,7 +578,7 @@ export default function Modspec() {
                   onChange={(e) => change({ identity: e.target.value })}
                 />
                 <p>
-                  Reference only. No exact model match. Saving never edits
+                  {bodyNote || "Reference only."} Exact geometry and fitment remain unverified. Saving never edits
                   Garage.
                 </p>
                 <textarea
