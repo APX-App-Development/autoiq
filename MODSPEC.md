@@ -48,3 +48,6 @@ Body GLBs can include empty nodes modspec_front_a, modspec_front_b, modspec_rear
 
 ### 2026-12-16 ET — Imported panel finishes
 Name paintable standard or physical body materials modspec_paint to opt into build color and roughness on load and live edits. Texture maps remain active and can tint the result. Untagged materials retain authored values. 20 Node tests passed including cloned multi-material isolation and eligibility. Vite production build passed with stale browser data warnings. Pending visual checks with textured GLBs and browser save/reopen.
+
+### 2026-12-16 ET — Imported wheel finishes
+Tag standard or physical rim materials modspec_rim for per-axle color using existing build fields. Keep roughness, maps and other materials intact. 22 Node tests passed including four wheel clones from one source and untagged eligibility. Vite production build passed with stale browser data warnings. Pending browser validation with textured wheels and mixed axle selections.
