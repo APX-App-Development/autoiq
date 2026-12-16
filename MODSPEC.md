@@ -51,3 +51,6 @@ Name paintable standard or physical body materials modspec_paint to opt into bui
 
 ### 2026-12-16 ET — Imported wheel finishes
 Tag standard or physical rim materials modspec_rim for per-axle color using existing build fields. Keep roughness, maps and other materials intact. 22 Node tests passed including four wheel clones from one source and untagged eligibility. Vite production build passed with stale browser data warnings. Pending browser validation with textured wheels and mixed axle selections.
+
+### 2026-12-16 ET — Snapshot revision checks
+New snapshots store asset ID, slot and declared revision. Reopen checks current records and decoded cache before applying. Legacy builds cannot detect historical changes. Same-revision file replacement remains undetectable. Next validate authenticated browser round trips and consider content hashes. All 25 Node tests passed with simulated reads. Vite build passed with stale browser data warnings.
