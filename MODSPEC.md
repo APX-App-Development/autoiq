@@ -78,3 +78,6 @@ Both outward wheel faces now share reusable selection geometry outside the vehic
 
 ### 2026-12-16 ET — Bound garage drawing buffers
 Use one physical resize per changed buffer size. CSS retains stage coverage. Respect WebGL dimension limits and cap pixel count at 1920 × 1080 times quality squared, up to 8.29 MP. PNG exports inherit this cap. All 46 Node tests passed including mock portrait, 8K and hardware limits. Production build passed with stale browser data warnings. Pending physical WebGL memory, touch targeting and PNG checks on mobile.
+
+### 2026-12-16 ET — Clean garage PNG capture
+Hide axle markers only during capture and restore before asynchronous encoding completes. Disable custom exports while selected files are unavailable and disable all exports during graphics loss. Use PNG blobs and revoke download URLs. All 49 Node tests passed including simulated lost context, encoder failure and overlay restoration. Vite build passed with stale browser data warnings. Pending real browser PNG pixel checks and iOS download behavior.
