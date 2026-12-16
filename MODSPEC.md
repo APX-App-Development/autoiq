@@ -84,3 +84,6 @@ Hide axle markers only during capture and restore before asynchronous encoding c
 
 ### 2026-12-16 ET — Preview history isolation
 Each local GLB gets a unique ID and keeps its file and metadata with the preview. Private upload remaps only that ID across current, undo and redo states. Local IDs cannot enter snapshots. Undo before changing preview settings. All 51 Node tests passed including ID remapping and snapshot guards. Production build passed with stale browser data warnings. Pending authenticated browser undo/upload sequence and memory profiling for retained draft files.
+
+### 2026-12-16 ET — Discard unreachable local previews
+After a committed update and outside busy operations, drop local files absent from current, undo and redo builds. Retain stored assets. Dispose geometry, materials, textures and closable bitmaps only when unshared. All 53 Node tests passed including history retention and disposal counts. Production build passed with stale browser data warnings. Next profile browser memory over long preview sessions and check late downloads during navigation.
