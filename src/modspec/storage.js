@@ -51,7 +51,10 @@ async function download(core, row, idleMs) {
         if (size > MAX_GLB_BYTES) throw Error("Asset exceeds 20 MiB");
         chunks.push(value);
       }
-    } finally { await reader.cancel().catch(() => {}); }
+    } finally {
+      await reader.cancel().catch(() => {});
+      reader.releaseLock();
+    }
     if (row.byte_size && size !== row.byte_size) throw Error("Incomplete asset download");
     const bytes = new Uint8Array(size);
     let offset = 0;

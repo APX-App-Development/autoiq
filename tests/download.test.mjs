@@ -13,10 +13,10 @@ test("late authorization cannot start a download after timeout", async t => {
   assert.equal(fetch.mock.callCount(),0);
 });
 test("stalled stream aborts and releases reader", async t => {
-  let cancelled = false;
+  let cancelled = false, stream;
   const core = {CreateFileSignedUrl:async()=>({signed_url:"https://example.invalid"})};
   t.mock.method(globalThis,"fetch",async (_, {signal}) => {
-    const stream = new ReadableStream({
+    stream = new ReadableStream({
       start(c) {
         c.enqueue(new Uint8Array(2));
         signal.addEventListener("abort",()=>{ cancelled=true; c.error(signal.reason); });
@@ -26,4 +26,6 @@ test("stalled stream aborts and releases reader", async t => {
   });
   await assert.rejects(readAsset(core,row,40),/stalled/);
   assert.ok(cancelled);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(stream.locked, false);
 });

@@ -57,3 +57,6 @@ New snapshots store asset ID, slot and declared revision. Reopen checks current 
 
 ### 2026-12-16 ET — File fingerprints
 New snapshots pin SHA-256 of GLB bytes. Reopen rereads each unique asset even on cache hits and checks the bytes before decoding or using cached geometry. Older snapshots lack historical hashes. Additional bandwidth is required. All 27 Node tests passed including a known digest, changed bytes and legacy snapshots. Production build passed with stale browser data warnings. Pending authenticated browser checks for private downloads, secure-context Web Crypto and mobile latency.
+
+### 2026-12-16 ET — Stalled private downloads
+45 seconds of inactivity ends a pending read. Signing replies arriving after timeout cannot initiate fetch. Each chunk resets the deadline. Retry stays manual to avoid duplicate requests. All 29 Node tests passed including simulated late signing, stream abort and lock release. Vite build passed with stale browser data warnings. Still verify on throttled mobile networks with authenticated storage.
