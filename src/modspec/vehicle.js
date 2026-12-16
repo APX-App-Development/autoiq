@@ -154,8 +154,8 @@ export function vehicle(v, assets = {}) {
     let m = cloneAsset(customBody.mesh);
     applyFinish(m, v);
     m.scale.setScalar((2 * L) / customBody.mesh.userData.span);
-    m.position.y = customBody.raise;
-    m.rotation.y = (customBody.yaw * Math.PI) / 180;
+    m.position.y = customBody.raise ?? 0;
+    m.rotation.y = T.MathUtils.degToRad((customBody.yaw ?? 0) % 360);
     hubs = hubLayout(m, L, W);
     body.add(m);
   }

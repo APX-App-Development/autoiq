@@ -18,12 +18,19 @@ export async function decode(bytes, meta) {
   const { scene } = await loader.parseAsync(bytes, "");
   const mesh = new T.Group();
   mesh.add(scene);
-  const bounds = new T.Box3().setFromObject(mesh),
+  // Measure in the same frame as the rendered body. Keep the cache unrotated.
+  const yaw = meta.slot === "body" ? Number(meta.yaw ?? 0) : 0;
+  if (!Number.isFinite(yaw)) throw Error("Invalid body rotation");
+  mesh.rotation.y = T.MathUtils.degToRad(yaw % 360);
+  const bounds = new T.Box3().setFromObject(mesh, meta.slot === "body"),
     sz = bounds.getSize(new T.Vector3());
   const span = meta.slot === "wheel" ? Math.max(sz.x, sz.y) : sz.x;
-  if (!Number.isFinite(span) || span <= 0) throw Error("Invalid dimensions");
-  scene.position.sub(bounds.getCenter(new T.Vector3()));
+  if (!Number.isFinite(span) || span <= 1e-8) throw Error("Invalid dimensions");
+  const center = bounds.getCenter(new T.Vector3());
+  scene.position.sub(mesh.worldToLocal(center));
+  mesh.rotation.y = 0;
   if (meta.slot === "body") scene.position.y += sz.y / 2;
+  mesh.updateMatrixWorld(true);
   mesh.userData.span = span;
   mesh.userData.hubHeights = scene.userData.modspecHubHeights === true;
   return { ...meta, mesh, bodyLabels: meta.slot === "body" ? scene.userData.modspecVehicle : undefined };
