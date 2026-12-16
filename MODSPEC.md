@@ -81,3 +81,6 @@ Use one physical resize per changed buffer size. CSS retains stage coverage. Res
 
 ### 2026-12-16 ET — Clean garage PNG capture
 Hide axle markers only during capture and restore before asynchronous encoding completes. Disable custom exports while selected files are unavailable and disable all exports during graphics loss. Use PNG blobs and revoke download URLs. All 49 Node tests passed including simulated lost context, encoder failure and overlay restoration. Vite build passed with stale browser data warnings. Pending real browser PNG pixel checks and iOS download behavior.
+
+### 2026-12-16 ET — Preview history isolation
+Each local GLB gets a unique ID and keeps its file and metadata with the preview. Private upload remaps only that ID across current, undo and redo states. Local IDs cannot enter snapshots. Undo before changing preview settings. All 51 Node tests passed including ID remapping and snapshot guards. Production build passed with stale browser data warnings. Pending authenticated browser undo/upload sequence and memory profiling for retained draft files.
