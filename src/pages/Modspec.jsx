@@ -1,3 +1,4 @@
+import { editTracker } from "../modspec/edits.js";
 import { linkedParts } from "../modspec/catalog.js";
 import { createPager } from "../modspec/pages.js";
 import { acceptDecoded, prunePreviews, releaseAssets } from "../modspec/cache.js";
@@ -40,6 +41,7 @@ export default function Modspec() {
       yaw: 0,
       published: false,
     });
+  const [edits] = useState(editTracker);
   const past = useRef([]),
     future = useRef([]),
     host = useRef(null),
@@ -87,6 +89,7 @@ export default function Modspec() {
               "vehicle",
             );
             if (id && rows.some((row) => row.id === id)) {
+              edits.changed();
               V((current) => ({ ...current, vehicle: id }));
               T("Builds");
             }
@@ -178,6 +181,7 @@ export default function Modspec() {
     return item;
   }
   function change(diff) {
+    edits.changed();
     past.current = [...past.current.slice(-49), v];
     future.current = [];
     V({ ...v, ...diff });
@@ -186,6 +190,7 @@ export default function Modspec() {
   }
   function step(from, to) {
     if (from.current.length) {
+      edits.changed();
       to.current.push(v);
       const next = from.current.pop();
       const restored = cache.current[assetIds(next).find(isPreview)]?.draft;
@@ -218,15 +223,18 @@ export default function Modspec() {
   }
   async function save() {
     if (!user || !name.trim()) throw Error("Name the build first");
+    const started = edits.capture();
     const confirmation = await saveSnapshot(db.ModBuild, {
       name: name.trim(),
       configuration: snapshot(v, loaded),
     }, saveList);
-    E(confirmation);
+    E(started.current() ? confirmation : confirmation + " Later edits are unsaved.");
   }
   async function load(b) {
+    const started = edits.capture();
     const next = restore(b.configuration);
     await restoreAssets(next, id => db.ModAsset.get(id), fetchAsset);
+    started.check();
     change(next);
     N(b.name);
   }
@@ -243,15 +251,18 @@ export default function Modspec() {
     if (signal.aborted) throw signal.reason;
     return storeAsset(acceptDecoded(await decode(bytes, { ...row, sha256 }), signal));
   }
-  async function attach(item) {
+  async function attach(item, started) {
+    started.check();
     const { products, unavailable } = await linkedParts(
       v.products, parts, item.part_id, id => db.Part.get(id)
     );
     if (lifetime.current.aborted) return;
+    started.check();
     change({ products, ...attachAsset(v, item, side, both) });
     if (unavailable) E("Model loaded. Linked part unavailable and omitted from the parts list.");
   }
   async function preview(file) {
+    const started = edits.capture();
     const signal = lifetime.current;
     if (
       !file ||
@@ -268,7 +279,7 @@ export default function Modspec() {
     D(meta);
     obj.draft = { id: obj.id, meta: { ...meta }, file };
     storeAsset(obj);
-    await attach(obj);
+    await attach(obj, started);
   }
   const car = cars.find((c) => c.id === v.vehicle);
   const selectedBody = loaded[v.bodyAsset];
@@ -580,7 +591,7 @@ export default function Modspec() {
                   aria-label="Build name"
                   value={name}
                   maxLength={70}
-                  onChange={(e) => N(e.target.value)}
+                  onChange={(e) => { edits.changed(); N(e.target.value); }}
                 />
                 <select
                   aria-label="Garage vehicle"
@@ -785,7 +796,8 @@ export default function Modspec() {
                     <button
                       onClick={() =>
                         run(async () => {
-                          await attach(await fetchAsset(item.id));
+                          const started = edits.capture();
+                          await attach(await fetchAsset(item.id), started);
                         })
                       }
                     >
@@ -911,6 +923,7 @@ export default function Modspec() {
                           storeAsset(saved);
                           past.current = past.current.map(replace);
                           future.current = future.current.map(replace);
+                          edits.changed();
                           V(replace);
                           await assetList();
                           E("Draft stored");
