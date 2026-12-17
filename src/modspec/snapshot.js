@@ -7,10 +7,22 @@ export function checkAsset(build, id, row, pins) {
       ([build.front.asset, build.rear.asset].includes(id) && row.slot !== "wheel"))
     throw Error("Missing or incompatible build asset");
   const revision = String(row.revision ?? "").trim();
-  if (pins !== undefined && (!Array.isArray(pins) ||
-      !pins.some(p => p?.id === id && p.slot === row.slot && p.revision === revision)))
+  const expected = Array.isArray(pins) && pins.find(p => p?.id === id);
+  if (pins !== undefined && (!expected || expected.slot !== row.slot || expected.revision !== revision))
     throw Error("Asset revision changed. Current build kept.");
-  return { id, slot: row.slot, revision };
+  const pin = { id, slot: row.slot, revision };
+  if (row.slot === "body") {
+    const yaw = row.yaw ?? 0, raise = row.raise ?? 0;
+    if (!Number.isFinite(yaw) || !Number.isFinite(raise))
+      throw Error("Invalid model placement. Current build kept.");
+    const angle = yaw % 360;
+    pin.placement = { yaw: angle < 0 ? angle + 360 : angle || 0, raise };
+    // Pre-placement snapshots can only compare the current record to its cache.
+    if (expected?.placement !== undefined &&
+        (expected.placement?.yaw !== pin.placement.yaw || expected.placement?.raise !== raise))
+      throw Error("Body rotation or height changed. Current build kept.");
+  }
+  return pin;
 }
 
 export function snapshot(build, loaded) {

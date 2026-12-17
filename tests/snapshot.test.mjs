@@ -50,3 +50,26 @@ test("save survives failed refresh without a duplicate write", async()=>{
   assert.deepEqual(rows,[record]);
   await assert.rejects(saveSnapshot({create:async()=>{throw Error("denied");}},record,()=>assert.fail()),/denied/);
 });
+
+const shell = {id:"shell",slot:"body",revision:"1",sha256,yaw:-90,raise:0.025};
+const coupe = restore(snapshot({...stock(),bodyAsset:"shell"},{shell}));
+test("body placement changes stop restoration before downloading unchanged files",async()=>{
+  let reads=0;
+  for (const diff of [{yaw:90},{raise:0},{raise:NaN}]) {
+    await assert.rejects(restoreAssets(coupe,()=>({...shell,...diff}),()=>{
+      reads++;
+      return shell;
+    }),/Current build kept/);
+  }
+  assert.equal(reads,0);
+});
+test("equivalent rotations reopen while stale cached body height fails",async()=>{
+  await restoreAssets(coupe,()=>({...shell,yaw:270}),()=>shell);
+  await assert.rejects(restoreAssets(coupe,()=>shell,()=>({...shell,raise:1})),/height changed/);
+});
+test("older snapshots still compare cached orientation to current records",async()=>{
+  const legacy = structuredClone(coupe);
+  delete legacy.assetVersions[0].placement;
+  await restoreAssets(legacy,()=>shell,()=>shell);
+  await assert.rejects(restoreAssets(legacy,()=>shell,()=>({...shell,yaw:0})),/rotation/);
+});
