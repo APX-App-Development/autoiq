@@ -105,3 +105,6 @@ Parts and wheel reference selectors support additional 50-row pages. Filter appl
 
 ### 2026-12-16 ET — Protect edits during asynchronous loads
 Capture the build revision before model, catalog and snapshot reads. Keep newer edits and require a fresh selection on conflict. Distinguish changes made after a save started. All 68 Node tests passed including delayed restoration and retry. Production build passed with stale browser data warnings. Pending slow-network browser verification of overlapping edits.
+
+### 2026-12-16 ET — Body placement checks
+Pin normalized yaw and raise for new body snapshots. Compare before download and after cache lookup. Older snapshots lack historical placement but still check the current record against the decoded model. All 71 Node tests passed including equivalent angles, changed height and legacy cache mismatch. Production build passed with stale browser data warnings. Pending live browser checks with calibrated GLBs.
