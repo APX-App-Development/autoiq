@@ -18,7 +18,7 @@ AutoIQ uses React 18, Vite, the Base44 SDK, React Query, Tailwind and a page reg
 
 ## Admin import contract
 
-Assets accepts an uncompressed self-contained static GLB 2.0 up to 500 KB. No textures, external resources, animations, skins or extensions. A wheel faces +Z and scales by its XY span to the configured rim diameter. Body shells face +X, exclude wheels, and scale to the current chassis length. Configure vertical position in meters and yaw in degrees before selecting the file. Name, rights notes and version are required to store a draft. Preview it, verify rights, inspect geometry and manually approve listing. Only one external body or wheel design is supported at once. Imported meshes retain source finishes. New drafts store base64 data in restricted records for this small prototype. Check actual Base44 record limits before larger imports. This is not the production library or an arbitrary-file ingestion service.
+Use static self-contained GLB 2.0 files up to 20 MiB with embedded PNG or JPEG textures only. Wheel faces point toward +Z. The XY span scales to rim diameter. Full rims can use an empty modspec_wheel_center at the axle center on the rim midplane. Untagged models retain face-only positioning. Body shells face +X and exclude wheels. Configure height in meters and yaw in degrees before previewing. A body and separate front and rear wheel designs can coexist. New drafts use private file storage. Confirm rights before any listing. Asset geometry alone cannot establish fitment.
 
 ## Verification
 
@@ -108,3 +108,6 @@ Capture the build revision before model, catalog and snapshot reads. Keep newer 
 
 ### 2026-12-16 ET — Body placement checks
 Pin normalized yaw and raise for new body snapshots. Compare before download and after cache lookup. Older snapshots lack historical placement but still check the current record against the decoded model. All 71 Node tests passed including equivalent angles, changed height and legacy cache mismatch. Production build passed with stale browser data warnings. Pending live browser checks with calibrated GLBs.
+
+### 2026-12-16 ET — Full rim center placement
+Resolve the center marker in the transformed scene before scaling. Reject markers outside rim bounds. All 74 Node tests passed including synthetic GLB decoding with four transformed wheel origins, legacy offset and invalid marker cases. Vite production build passed with stale browser data warnings. Pending licensed full-rim visual and dimensional checks.
