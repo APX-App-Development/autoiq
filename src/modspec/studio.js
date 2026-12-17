@@ -2,7 +2,7 @@ import { capturePng, downloadPng } from "./export.js";
 import { viewportSizer } from "./viewport.js";
 import { axleSelection } from "./selection.js";
 import { applyFinish } from "./finish.js";
-import { aspectScale, reframe } from "./framing.mjs";
+import { aspectScale, reframe, captureView, recoverView } from "./framing.mjs";
 import { tapTracker } from "./tap.mjs";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -48,7 +48,7 @@ export async function decode(bytes, meta) {
   mesh.userData.hubHeights = scene.userData.modspecHubHeights === true;
   return { ...meta, mesh, bodyLabels: meta.slot === "body" ? scene.userData.modspecVehicle : undefined };
 }
-export function studio(host, select) {
+export function studio(host, select, initialQuality = 1.45) {
   const renderer = new T.WebGLRenderer({
     antialias: true,
     preserveDrawingBuffer: true,
@@ -117,7 +117,7 @@ export function studio(host, select) {
     last,
     lastAsset,
     frame,
-    quality = 1.45;
+    quality = initialQuality;
   const highlight = axleSelection();
   scene.add(highlight.group);
   function draw() {
@@ -176,6 +176,12 @@ export function studio(host, select) {
   resize();
   return {
     camera,
+    capture() {
+      return captureView(cam, controls, last?.kind);
+    },
+    recover(saved) {
+      if (recoverView(cam, controls, last?.kind, saved)) draw();
+    },
     quality(q) {
       quality = q;
       resize();

@@ -42,6 +42,8 @@ export default function Modspec() {
       published: false,
     });
   const [edits] = useState(editTracker);
+  const [qualityIndex, setQualityIndex] = useState(1);
+  const savedView = useRef(null);
   const past = useRef([]),
     future = useRef([]),
     host = useRef(null),
@@ -115,12 +117,16 @@ export default function Modspec() {
             F(slot);
             B(false);
           }
-        });
+        }, [0.75, 1.45, 2][qualityIndex]);
         engine.current = api;
         api.update(v, loaded, null);
+        api.recover(savedView.current);
+        savedView.current = null;
         const canvas = host.current.firstChild;
         canvas.onwebglcontextlost = (e) => {
           e.preventDefault();
+          if (!alive) return;
+          savedView.current = api.capture();
           R(false);
           H("Graphics interrupted. Retry the studio.");
         };
@@ -574,9 +580,13 @@ export default function Modspec() {
                   {["Eco", "Balanced", "High"].map((x, i) => (
                     <button
                       key={x}
-                      onClick={() =>
-                        engine.current?.quality([0.75, 1.45, 2][i])
-                      }
+                      disabled={!ready}
+                      aria-pressed={qualityIndex === i}
+                      className={qualityIndex === i ? "on" : ""}
+                      onClick={() => {
+                        setQualityIndex(i);
+                        engine.current?.quality([0.75, 1.45, 2][i]);
+                      }}
                     >
                       {x}
                     </button>

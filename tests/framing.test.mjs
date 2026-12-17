@@ -26,3 +26,20 @@ test("portrait and back preserve panned target, orbit and relative zoom", () => 
   assert.ok(target.equals(new Vector3(1, 2, 3)));
   assert.ok(projection.equals(cam.projectionMatrix));
 });
+
+test("context recovery preserves orbit and pan across orientation changes", async () => {
+  const {captureView, recoverView} = await import("../src/modspec/framing.mjs");
+  const cam = new PerspectiveCamera(34,2), target = new Vector3(1,2,3);
+  cam.position.set(4,4,-1);
+  const saved = captureView(cam,{target},"Pickup");
+  cam.position.set(0,0,0);
+  target.set(0,0,0);
+  const replacement = new PerspectiveCamera(34,0.835);
+  const controls = {target,update(){replacement.lookAt(target);}};
+  assert.equal(recoverView(replacement,controls,"Coupe",saved),false);
+  assert.equal(target.length(),0);
+  assert.equal(recoverView(replacement,controls,"Pickup",saved),true);
+  assert.deepEqual(target.toArray(),[1,2,3]);
+  assert.ok(replacement.position.distanceTo(new Vector3(7,6,-5))<1e-9);
+  assert.deepEqual(saved.position.toArray(),[4,4,-1]);
+});
