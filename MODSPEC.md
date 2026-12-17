@@ -102,3 +102,6 @@ Reject malformed parts, nonnumeric costs, local preview references and invalid s
 
 ### 2026-12-16 ET — Catalog paging and exact record references
 Parts and wheel reference selectors support additional 50-row pages. Filter applies to loaded pages. Fetch off-page links by ID and warn if unavailable without substituting another part. Catalog links are planning references only. All 66 Node tests and Vite build passed with stale browser data warnings. Pending live multi-page account checks and independent fitment evidence.
+
+### 2026-12-16 ET — Protect edits during asynchronous loads
+Capture the build revision before model, catalog and snapshot reads. Keep newer edits and require a fresh selection on conflict. Distinguish changes made after a save started. All 68 Node tests passed including delayed restoration and retry. Production build passed with stale browser data warnings. Pending slow-network browser verification of overlapping edits.
