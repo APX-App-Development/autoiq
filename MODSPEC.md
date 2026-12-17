@@ -111,3 +111,6 @@ Pin normalized yaw and raise for new body snapshots. Compare before download and
 
 ### 2026-12-16 ET — Full rim center placement
 Resolve the center marker in the transformed scene before scaling. Reject markers outside rim bounds. All 74 Node tests passed including synthetic GLB decoding with four transformed wheel origins, legacy offset and invalid marker cases. Vite production build passed with stale browser data warnings. Pending licensed full-rim visual and dimensional checks.
+
+### 2026-12-16 ET — Graphics recovery
+Capture orbit and target before rebuilding the studio. Restore relative zoom for the new aspect ratio only on the same chassis. Retain selected graphics quality in the garage session and expose the active setting. All 75 Node tests and production build passed with stale browser data warnings. Camera math tested with Three.js. Pending real WebGL loss and restoration in mobile browsers.
