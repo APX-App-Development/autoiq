@@ -83,7 +83,7 @@ export function wheel(a, custom) {
     let c = cloneAsset(custom);
     tintRim(c, a.finish);
     c.scale.setScalar((h * 2) / custom.userData.span);
-    c.position.z = w / 2;
+    c.position.z = custom.userData.centeredRim ? 0 : w / 2;
     g.add(c);
   } else {
     lathe(

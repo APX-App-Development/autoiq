@@ -30,6 +30,16 @@ export async function decode(bytes, meta) {
   const span = meta.slot === "wheel" ? Math.max(sz.x, sz.y) : sz.x;
   if (!Number.isFinite(span) || span <= 1e-8) throw Error("Invalid dimensions");
   const center = bounds.getCenter(new T.Vector3());
+  if (meta.slot === "wheel") {
+    const marker = scene.getObjectByName("modspec_wheel_center");
+    if (marker && !marker.isMesh) {
+      const point = marker.getWorldPosition(new T.Vector3());
+      if (!bounds.containsPoint(point))
+        throw Error("Wheel center marker must be inside the rim bounds.");
+      center.copy(point);
+      mesh.userData.centeredRim = true;
+    }
+  }
   scene.position.sub(mesh.worldToLocal(center));
   mesh.rotation.y = 0;
   if (meta.slot === "body") scene.position.y += sz.y / 2;

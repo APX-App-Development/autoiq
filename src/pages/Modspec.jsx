@@ -829,7 +829,7 @@ export default function Modspec() {
                     <h3>Admin / GLB studio</h3>
                     <p>
                       Self-contained static GLB ≤ 20 MiB, embedded PNG/JPEG textures up to 4096px. Body faces +X, Y up.
-                      Wheel face +Z. Configure before selecting file. Confirm
+                      Wheel face +Z. For full rims, place an empty modspec_wheel_center at the axle center on the rim midplane. Configure before selecting file. Confirm
                       rights before listing.
                     </p>
                     {draft && <p>Undo the preview to change file settings or choose another file.</p>}
